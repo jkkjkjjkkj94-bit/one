@@ -56,6 +56,7 @@ const baseActivities=[
 ];
 let activities=baseActivities.map(a=>({...a}));
 let serverReady=false,serverEntries=[],serverNotices=[],serverBusy=false,feedPending=false,feedSerial=0,serverDisabled=new Set(),startedId=null,readyAt=0,activityClock=null,adminRows=[],accountCursor=0,accountPages=[],adminLoading=false,messageTarget=null,accessConfirm=null,accessCheckPending=false;
+let networkHealth=null,networkLoading=false;
 let chainReceipts=null,chainLoading=false,chainError='',chainAuditResult=null,chainAuditLoading=false,chainAuditError='',chainReturn='profile';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const trimmed=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
@@ -119,7 +120,7 @@ const earned=id=>allEntries().some(e=>e.id===id);
 function available(a){return !earned(a.id)&&!serverDisabled.has(a.id)}
 function canComplete(a){return Boolean(serverReady&&currentUser&&currentAccount&&!serverBusy&&a&&available(a)&&today()+a.reward<=DAILY&&sum()+a.reward<=MAX)}
 function resetServerState(){
- feedSerial++;serverReady=false;serverEntries=[];serverNotices=[];serverBusy=false;feedPending=false;serverDisabled=new Set();adminRows=[];accountCursor=0;accountPages=[];adminLoading=false;messageTarget=null;accessConfirm=null;accessCheckPending=false;chainReceipts=null;chainLoading=false;chainError='';chainAuditResult=null;chainAuditLoading=false;chainAuditError='';chainReturn='profile';startedId=null;readyAt=0;stopActivityClock();
+ feedSerial++;serverReady=false;serverEntries=[];serverNotices=[];serverBusy=false;feedPending=false;serverDisabled=new Set();adminRows=[];accountCursor=0;accountPages=[];adminLoading=false;messageTarget=null;accessConfirm=null;accessCheckPending=false;chainReceipts=null;chainLoading=false;chainError='';chainAuditResult=null;chainAuditLoading=false;chainAuditError='';chainReturn='profile';networkHealth=null;networkLoading=false;startedId=null;readyAt=0;stopActivityClock();
 }
 function parseServerEntry(r){
  if(!r||typeof r.id!=='string'||!Number.isInteger(r.reward_units)||r.reward_units<1||r.reward_units>1000||!['Pesquisas','Anúncios'].includes(r.category))return null;
@@ -488,6 +489,26 @@ async function verifyChain(){
  }catch{if(generation===authGeneration)chainAuditError='Não foi possível verificar a cadeia. Tente novamente.'}
  finally{if(generation===authGeneration){chainAuditLoading=false;if(page==='chain')render()}}
 }
+async function loadNetworkHealth(){
+ if(!canAdmin()||networkLoading)return;
+ const generation=authGeneration;networkLoading=true;networkHealth=null;
+ if(page==='chain')render();
+ const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),8000);
+ try{
+  const response=await fetch('https://otwmcjandomhluaiqtni.supabase.co/rest/v1/rpc/one_network_health',{
+    method:'POST',headers:{apikey:"sb_publishable_nMwNYDX7qsTZxrBRkzlgwA_DPDug0Xp",'Content-Type':'application/json'},body:'{}',signal:controller.signal,cache:'no-store'
+  });
+  if(!response.ok)throw new Error('unavailable');
+  const data=await response.json();
+  if(data?.node!=='2226'||!['starting','synced','syncing','offline','divergent'].includes(data.status))throw new Error('invalid status');
+  if(generation===authGeneration)networkHealth=data.status;
+ }catch{if(generation===authGeneration)networkHealth='unreachable'}
+ finally{clearTimeout(timer);if(generation===authGeneration){networkLoading=false;if(page==='chain')render()}}
+}
+function networkCard(){
+ const status={starting:'Iniciando',synced:'Sincronizada',syncing:'Sincronizando',offline:'Cópia atrasada',divergent:'Divergência detectada',unreachable:'Indisponível'}[networkHealth]||'Não consultada';
+ return '<div class="card stack"><div class="row"><div class="grow"><h2>ONE Network</h2><p class="small muted">Cópia de auditoria em dois servidores</p></div><button class="linkbtn" data-action="refreshNetwork" '+(networkLoading?'disabled':'')+'>Atualizar</button></div><div class="row"><div class="grow"><strong>2225</strong><span class="sub">Brasil · Principal</span></div><span class="small muted">Origem</span></div><div class="row"><div class="grow"><strong>2226</strong><span class="sub">Estados Unidos · Cópia</span></div><span class="small '+(networkHealth==='synced'?'chain-valid':networkHealth==='divergent'?'chain-invalid':'muted')+'" role="status">'+(networkLoading?'Consultando…':status)+'</span></div><p class="small muted">Cópia somente de leitura; contas e novas atividades dependem do servidor 2225.</p></div>';
+}
 function chainPage(){
  let body=chainLoading?'<div class="empty">Consultando registros…</div>':chainError?'<div class="server-note" role="status">'+esc(chainError)+'</div>':!chainReceipts?'<div class="empty">Consulte seus registros.</div>':chainReceipts.receipts.length===0?'<div class="empty">'+ic('shield')+'<p class="muted">Nenhuma atividade registrada na cadeia ainda.</p></div>':'<div class="list">'+chainReceipts.receipts.map(r=>'<article class="chain-row"><div class="row"><div class="grow"><strong>'+esc(r.activity)+'</strong><span class="sub">Bloco '+esc(r.block)+' · '+esc(formatNoticeDate(r.recorded_at))+'</span></div><span class="small '+(r.valid?'chain-valid':'chain-invalid')+'">'+(r.valid?'Verificado':'Inconsistente')+'</span></div><details class="chain-details"><summary>Ver hashes</summary><span class="small muted">Hash do bloco</span><div class="chain-hash">'+esc(r.hash)+'</div><span class="small muted">Hash anterior</span><div class="chain-hash">'+esc(r.previous_hash)+'</div></details></article>').join('')+'</div>';
  let audit='';
@@ -495,7 +516,7 @@ function chainPage(){
   const a=chainAuditResult;
   audit='<div class="card stack"><h2>Verificação administrativa</h2><button class="secondary" data-action="verifyChain" '+(chainAuditLoading?'disabled':'')+'>'+(chainAuditLoading?'Verificando…':'Verificar cadeia inteira')+'</button>'+(chainAuditError?'<p class="small" role="status">'+esc(chainAuditError)+'</p>':'')+(a?'<div role="status"><strong class="'+(a.valid?'chain-valid':'chain-invalid')+'">'+(a.valid?'Cadeia íntegra':'Inconsistência detectada')+'</strong><p class="small muted">'+esc(a.blocks)+' bloco(s) · '+esc(a.linked_records)+' registro(s) vinculado(s)</p>'+(!a.valid?'<p class="small muted">'+esc(a.bad_blocks)+' bloco(s) e '+esc(a.bad_records)+' registro(s) com inconsistência.</p>':'')+(a.detached_commitments?'<p class="small muted">'+esc(a.detached_commitments)+' compromisso(s) sem registro ativo.</p>':'')+(a.tip_hash?'<details class="chain-details"><summary>Último hash</summary><div class="chain-hash">'+esc(a.tip_hash)+'</div></details>':'')+'</div>':'')+'</div>';
  }
- return back(chainReturn==='history'?'Histórico':chainReturn==='admin'&&canAdmin()?'Administração':'Perfil',chainReturn==='admin'&&!canAdmin()?'profile':chainReturn)+heading('Integridade dos registros')+'<div class="card stack"><div class="row"><div class="grow"><h2>Registro encadeado</h2><p class="small muted">Cadeia demonstrativa no Supabase, sem rede descentralizada.</p></div><span class="badgeicon">'+ic('shield')+'</span></div></div><div class="sectionhead"><h2>Meus registros</h2><button class="linkbtn" data-action="refreshChain" '+(chainLoading?'disabled':'')+'>Atualizar</button></div>'+body+(chainReceipts&&chainReceipts.total>30?'<p class="small muted">Exibindo os 30 registros mais recentes.</p>':'')+audit+'<p class="small muted">A verificação SHA-256 é feita pelo servidor. Registros antigos locais não fazem parte da cadeia; a proteção não é uma prova de imutabilidade absoluta. Créditos internos sem valor monetário.</p>';
+ return back(chainReturn==='history'?'Histórico':chainReturn==='admin'&&canAdmin()?'Administração':'Perfil',chainReturn==='admin'&&!canAdmin()?'profile':chainReturn)+heading('Integridade dos registros')+'<div class="card stack"><div class="row"><div class="grow"><h2>Registro encadeado</h2><p class="small muted">Registro demonstrativo com cópia de auditoria em outro servidor.</p></div><span class="badgeicon">'+ic('shield')+'</span></div></div><div class="sectionhead"><h2>Meus registros</h2><button class="linkbtn" data-action="refreshChain" '+(chainLoading?'disabled':'')+'>Atualizar</button></div>'+body+(chainReceipts&&chainReceipts.total>30?'<p class="small muted">Exibindo os 30 registros mais recentes.</p>':'')+audit+(canAdmin()?networkCard():'')+'<p class="small muted">A verificação SHA-256 é feita pelo servidor. Registros antigos locais não fazem parte da cadeia; a proteção não é uma prova de imutabilidade absoluta. Créditos internos sem valor monetário.</p>';
 }
 
 function notificationsPage(){
@@ -619,7 +640,7 @@ function go(p){
  if(p==='chain'&&page!=='chain')chainReturn=['history','admin','profile'].includes(page)?page:'profile';
  page=p;notice='';visible=false;confirmReset=false;accessConfirm=null;render();window.scrollTo(0,0);
  if(p==='accounts'){accountPages=[];loadAdminAccounts(0)}
- else if(p==='chain'){chainAuditResult=null;chainAuditError='';loadChainReceipts()}
+ else if(p==='chain'){chainAuditResult=null;chainAuditError='';loadChainReceipts();if(canAdmin())loadNetworkHealth()}
  else if(p==='notifications'||p==='activities'||p==='admin'){if(!feedPending&&!serverBusy)refreshMemberFeed(false,true)}
 }
 app.addEventListener('click',e=>{
@@ -640,6 +661,7 @@ app.addEventListener('click',e=>{
  case 'confirmAccess':changeAccountAccess();break;
  case 'cancelAccess':accessConfirm=null;render();break;
  case 'refreshChain':loadChainReceipts();break;
+ case 'refreshNetwork':loadNetworkHealth();break;
  case 'verifyChain':verifyChain();break;
  case 'togglePush':togglePush();break;
  case 'logout':logoutMember();break;
