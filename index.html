@@ -134,19 +134,120 @@ function parseServerActivity(r){
  return {...a,id:r.id,type:isBase?undefined:a.type,enabled:r.enabled};
 }
 
-/* Retire only the legacy ONE push worker; keep the in-app notice center. */
-async function retireLegacyPush(){
- try{localStorage.removeItem('one-push-owner-v1')}catch{}
- if(typeof navigator==='undefined'||!navigator.serviceWorker||typeof location==='undefined')return;
- try{
-  const scope=new URL('./',location.href).href,legacyScript=new URL('one-sw.js',scope).href;
-  const reg=await navigator.serviceWorker.getRegistration(scope);
-  if(!reg||reg.scope!==scope||![reg.active,reg.waiting,reg.installing].some(worker=>worker?.scriptURL===legacyScript))return;
-  try{const sub=await reg.pushManager?.getSubscription();if(sub)await sub.unsubscribe()}catch{}
-  try{for(const notice of await reg.getNotifications())notice.close()}catch{}
-  await reg.unregister();
- }catch{/* A disconnected device will clean up on a later visit. */}
+/* Private mobile opt-in. The account inbox remains authoritative. */
+const PUSH_OWNER='one-push-owner-v2';
+// A previous global deactivation does not automatically re-enable an old device.
+try{localStorage.removeItem('one-push-owner-v1')}catch{}
+let pushReg=null,pushKey=null,pushEnabled=false,pushBusy=false,pushState='idle',pushError='';
+let openNoticeOnLogin=typeof location!=='undefined'&&new URLSearchParams(location.search).get('notifications')==='1';
+const pushSupported=()=>typeof navigator!=='undefined'&&typeof window!=='undefined'&&window.isSecureContext!==false&&'serviceWorker'in navigator&&typeof PushManager!=='undefined'&&typeof Notification!=='undefined';
+function getPushOwner(){try{return localStorage.getItem(PUSH_OWNER)}catch{return null}}
+function setPushOwner(value){try{if(value)localStorage.setItem(PUSH_OWNER,value);else localStorage.removeItem(PUSH_OWNER)}catch{}}
+function redrawPush(){if(currentUser&&page==='notifications')render()}
+function clearPushState(){pushReg=null;pushKey=null;pushEnabled=false;pushBusy=false;pushState='idle';pushError=''}
+function normalizePushKey(value){return String(value||'').replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_')}
+function pushKeyBytes(key){const b64=key.replace(/-/g,'+').replace(/_/g,'/');return Uint8Array.from(atob(b64+'='.repeat((4-b64.length%4)%4)),c=>c.charCodeAt(0))}
+async function registerDeviceSubscription(sub){
+ const keys=sub.toJSON().keys||{};
+ const accepted=await rpc('one_push_subscribe',{p_endpoint:sub.endpoint,p_p256dh:normalizePushKey(keys.p256dh),p_auth:normalizePushKey(keys.auth)});
+ if(accepted!==true)throw new Error('subscription');
 }
+async function getPushRegistration(){
+ await navigator.serviceWorker.register('./one-sw.js',{scope:'./'});
+ let timer;
+ try{return await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('worker')),10000)})])}finally{clearTimeout(timer)}
+}
+async function initPushForMember(){
+ const generation=authGeneration,uid=currentUser?.id;
+ if(!uid||!pushSupported())return;
+ clearPushState();pushState='loading';redrawPush();
+ try{
+  const reg=await getPushRegistration();
+  if(generation!==authGeneration)return;
+  pushReg=reg;
+  const existing=await reg.pushManager.getSubscription();
+  if(generation!==authGeneration)return;
+  if(existing&&(getPushOwner()!==uid||Notification.permission!=='granted')){
+   if(getPushOwner()===uid){try{await rpc('one_push_unsubscribe',{p_endpoint:existing.endpoint})}catch{}}
+   await existing.unsubscribe();setPushOwner(null);
+  }
+  const key=await rpc('one_push_public_key');
+  if(generation!==authGeneration)return;
+  if(typeof key!=='string'||!/^[A-Za-z0-9_-]{87}$/.test(key))throw new Error('key');
+  pushKey=key;
+  const sub=await reg.pushManager.getSubscription();
+  if(generation!==authGeneration)return;
+  if(sub&&getPushOwner()===uid&&Notification.permission==='granted'){
+   await registerDeviceSubscription(sub);
+   if(generation!==authGeneration)return;
+   pushEnabled=true;
+  }
+  pushState='ready';
+ }catch{if(generation===authGeneration){pushState='error';pushError='Não foi possível conectar às notificações. Tente novamente.'}}
+ finally{if(generation===authGeneration)redrawPush()}
+}
+async function disconnectDevicePush({remote=true,owner=currentUser?.id}={}){
+ if(!pushSupported()||!owner||getPushOwner()!==owner)return;
+ let disconnected=false;
+ try{
+  const reg=pushReg||await navigator.serviceWorker.getRegistration('./');
+  const sub=await reg?.pushManager.getSubscription();
+  if(getPushOwner()!==owner)return;
+  if(sub){
+   // Unsubscribe at browser first even if the database is offline.
+   const removed=await sub.unsubscribe();
+   if(!removed&&await reg.pushManager.getSubscription())throw new Error('unsubscribe');
+   if(remote&&currentUser?.id===owner){try{await rpc('one_push_unsubscribe',{p_endpoint:sub.endpoint})}catch{}}
+  }
+  if(getPushOwner()===owner)setPushOwner(null);
+  disconnected=true;
+ }finally{if(disconnected&&currentUser?.id===owner){pushEnabled=false;redrawPush()}}
+}
+async function togglePush(){
+ if(!currentUser||!pushSupported()||pushBusy)return;
+ if(pushState==='error'||pushState==='idle'){await initPushForMember();return}
+ if(pushState!=='ready'||!pushReg||!pushKey)return;
+ const uid=currentUser.id,generation=authGeneration,reg=pushReg;
+ pushBusy=true;pushError='';redrawPush();
+ let newSubscription=null;
+ try{
+  if(pushEnabled){
+   await disconnectDevicePush();
+  }else{
+   // Call permission from the user's button interaction, before async work.
+   const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+   if(generation!==authGeneration)return;
+   if(permission!=='granted'){
+    pushError=permission==='denied'?'Permissão bloqueada. Altere nas configurações do navegador.':'Permissão não concedida.';
+    return;
+   }
+   newSubscription=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(pushKey)});
+   if(generation!==authGeneration){await newSubscription.unsubscribe();return}
+   await registerDeviceSubscription(newSubscription);
+   if(generation!==authGeneration){await newSubscription.unsubscribe();return}
+   setPushOwner(uid);pushEnabled=true;
+  }
+ }catch{
+  if(newSubscription){try{await newSubscription.unsubscribe()}catch{}}
+  if(generation===authGeneration){if(newSubscription)setPushOwner(null);pushError='Não foi possível alterar as notificações. Tente novamente.';if(newSubscription)pushEnabled=false}
+ }finally{if(generation===authGeneration){pushBusy=false;redrawPush()}}
+}
+function pushControls(){
+ if(!pushSupported())return '<div class="card stack"><strong>Notificações no celular</strong><p class="small muted">Use um navegador compatível. No iPhone ou iPad (iOS/iPadOS 16.4 ou posterior), adicione a ONE à Tela de Início e abra por lá.</p></div>';
+ const denied=Notification.permission==='denied';
+ const pending=pushState==='loading'||pushBusy;
+ const buttonLabel=pushEnabled?'Desativar neste aparelho':pushState==='error'||pushState==='idle'?'Tentar novamente':pending?'Aguarde…':'Ativar neste aparelho';
+ const status=pushEnabled?'Ativadas neste aparelho':denied?'Permissão bloqueada nas configurações do navegador.':'Receba um aviso mesmo com a ONE fechada.';
+ return '<div class="card stack"><strong>Notificações no celular</strong><p class="small muted">'+status+'</p>'+(pushError?'<p class="small" role="status">'+esc(pushError)+'</p>':'')+'<button class="secondary" data-action="togglePush" '+(pending||(denied&&!pushEnabled)?'disabled':'')+'>'+buttonLabel+'</button></div>';
+}
+if(typeof navigator!=='undefined'&&'serviceWorker'in navigator){
+ navigator.serviceWorker.addEventListener('message',event=>{
+  if(event.data?.type==='ONE_OPEN_NOTIFICATIONS'){
+   if(currentUser)go('notifications');else openNoticeOnLogin=true;
+  }
+ });
+}
+
 async function memberAccessState(){
  const {data,error}=await authClient.rpc('one_demo_access_state');
  if(error)throw error;
@@ -260,6 +361,7 @@ function login(){
 }
 function authMessage(message,error=false){authNotice=message;authError=error;render()}
 function clearMember(){
+ const oldOwner=currentUser?.id;if(oldOwner)disconnectDevicePush({remote:false,owner:oldOwner}).catch(()=>{});clearPushState();
  authGeneration++;resetServerState();currentUser=null;currentAccount=null;activeStorageKey=null;state=cleanState();rebuildActivities();page='wallet';visible=false;chosen=null;editingId=null;confirmReset=false;notice='';
 }
 async function activateMember(){
@@ -272,12 +374,12 @@ async function activateMember(){
   const user=data.user;
   const access=await memberAccessState();if(generation!==authGeneration)return false;
   if(access!=='active'){await closeRevokedAccess(access);return false}
-  if(currentUser&&currentUser.id!==user.id){resetServerState();currentUser=null;currentAccount=null;activeStorageKey=null;state=cleanState();rebuildActivities();render()}
+  if(currentUser&&currentUser.id!==user.id){await disconnectDevicePush({remote:false}).catch(()=>{});if(generation!==authGeneration)return false;clearPushState();resetServerState();currentUser=null;currentAccount=null;activeStorageKey=null;state=cleanState();rebuildActivities();render()}
   const {data:account,error:profileError}=await authClient.from('one_account_identifiers').select('agency_code,server_code,account_code,is_admin').eq('user_id',user.id).single();
   if(generation!==authGeneration)return false;
   if(profileError||!account||!/^[0-9]{3}$/.test(account.agency_code)||!/^[0-9]{3,4}$/.test(account.server_code)||!/^[0-9]{4,}$/.test(account.account_code))throw new Error('profile');
   currentUser={id:user.id,email:user.email||''};currentAccount=account;activeStorageKey=KEY+':'+user.id;
-  resetServerState();rebuildActivities();state=load();state.logged=true;save();page='wallet';visible=false;notice='';authNotice='';authError=false;authMode='login';authReady=true;render();await refreshMemberFeed(true,true);return generation===authGeneration;
+  resetServerState();rebuildActivities();state=load();state.logged=true;save();page='wallet';visible=false;notice='';authNotice='';authError=false;authMode='login';authReady=true;if(openNoticeOnLogin){page='notifications';openNoticeOnLogin=false}render();initPushForMember();await refreshMemberFeed(true,true);return generation===authGeneration;
  }catch{
   if(generation===authGeneration){clearMember();authReady=true;authNotice='Não foi possível validar o acesso. Verifique sua conexão e tente novamente.';authError=true;render()}
   return false;
@@ -340,7 +442,7 @@ async function submitAuth(form){
 async function logoutMember(){
  if(!authClient||authBusy)return;
  authBusy=true;
- try{const {error}=await authClient.auth.signOut({scope:'local'});if(error)throw error;clearMember();authMode='login';authNotice='';authError=false}
+ try{await disconnectDevicePush().catch(()=>{});const {error}=await authClient.auth.signOut({scope:'local'});if(error)throw error;clearMember();authMode='login';authNotice='';authError=false}
  catch{notice='Não foi possível encerrar a sessão. Tente novamente.'}
  finally{authBusy=false;render()}
 }
@@ -363,7 +465,7 @@ function profile(){return heading('Perfil')+'<div class="card stack"><div class=
 function settingsPage(){let bodies={personal:'<div class="field"><span class="muted small">E-mail</span><input value="'+esc(currentUser?.email||'')+'" readonly></div><hr class="divider">'+accountInfo()+'<p class="small muted">O identificador da conta é atribuído pelo servidor e não pode ser alterado.</p>',security:'<p>O acesso é gerenciado pelo Supabase Auth. A ONE não armazena suas senhas no banco de perfis.</p>'+notif()+'<button class="secondary" data-action="requestReset">Receber link para alterar senha</button>',privacy:'<p>O e-mail é utilizado para autenticação. Somente a própria conta e administradores autorizados podem consultar os identificadores necessários. A administração não recebe e-mails ou senhas. Não coletamos CPF ou documentos. Novos registros de créditos demonstrativos e notificações são sincronizados; registros antigos permanecem no aparelho.</p><p class="small muted">As respostas das pesquisas não são armazenadas.</p>',about:'<h2>ONE</h2><p>Recompensas digitais internas. Limite demonstrativo máximo: 100.000 ONE. Limite diário de teste: 10 ONE.</p><p class="muted small">Sem blockchain, valor monetário, compras, vendas ou transferências.</p>',help:'<p>Use o e-mail para acessar sua conta. O identificador é atribuído automaticamente. Os créditos e atividades ainda são demonstrativos.</p><p class="small muted">Toque no ícone de olho para mostrar ou ocultar o saldo.</p>'};return back()+heading(titles[page])+'<div class="card stack">'+bodies[page]+'</div>'}
 function notificationsPage(){
  const options=serverNotices.length?serverNotices.map(n=>'<article class="notice-row '+(!n.read?'notice-unread':'')+'"><div class="row"><div class="grow"><div class="notice-title">'+esc(n.title)+'</div><span class="notice-meta">'+(n.kind==='activity'?'Nova atividade':'Mensagem da administração')+' · '+esc(formatNoticeDate(n.created_at))+'</span></div>'+(!n.read?'<span class="notification-dot">Nova</span>':'')+'</div><div class="notice-text">'+esc(n.body)+'</div>'+(!n.read?'<button class="secondary" data-read="'+n.id+'">Marcar como lida</button>':'')+'</article>').join(''):'<div class="empty">'+ic('bell')+'<p class="muted">Nenhuma notificação por enquanto.</p></div>';
- return heading('Notificações')+notif()+(!serverReady?'<div class="server-note">Conexão indisponível. <button class="linkbtn" data-action="refreshFeed">Atualizar</button></div>':'')+'<div class="notice-toolbar"><span class="small muted">'+unread()+' não lida(s)</span><button class="linkbtn" data-action="refreshFeed">Atualizar</button></div><div class="list">'+options+'</div>';
+ return heading('Notificações')+notif()+pushControls()+(!serverReady?'<div class="server-note">Conexão indisponível. <button class="linkbtn" data-action="refreshFeed">Atualizar</button></div>':'')+'<div class="notice-toolbar"><span class="small muted">'+unread()+' não lida(s)</span><button class="linkbtn" data-action="refreshFeed">Atualizar</button></div><div class="list">'+options+'</div>';
 }
 function formatNoticeDate(value){const date=new Date(value);return Number.isFinite(date.getTime())?new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(date):''}
 async function markRead(id){
@@ -415,7 +517,7 @@ async function loadAdminAccounts(cursor=0){
 }
 function adminMessagePage(){
  if(!messageTarget)return accountsPage();
- return back('Contas','accounts')+heading('Nova mensagem')+notif()+'<div class="card stack"><span class="label">Destinatário</span><strong class="admin-code">'+esc(accountCode(messageTarget))+'</strong><form id="admin-message" class="stack"><label class="field"><span>Título</span><input name="title" maxlength="80" required placeholder="Título do aviso"></label><label class="field"><span>Mensagem</span><textarea name="body" maxlength="500" rows="5" required placeholder="Escreva uma mensagem"></textarea></label><p class="small muted">O aviso será exibido apenas na central de notificações da conta selecionada. Não inclua dados pessoais ou informações confidenciais.</p><p id="message-error" class="form-error" hidden role="alert"></p><button type="submit" class="primary wide" '+(serverBusy?'disabled':'')+'>Enviar mensagem</button></form></div>';
+ return back('Contas','accounts')+heading('Nova mensagem')+notif()+'<div class="card stack"><span class="label">Destinatário</span><strong class="admin-code">'+esc(accountCode(messageTarget))+'</strong><form id="admin-message" class="stack"><label class="field"><span>Título</span><input name="title" maxlength="80" required placeholder="Título do aviso"></label><label class="field"><span>Mensagem</span><textarea name="body" maxlength="500" rows="5" required placeholder="Escreva uma mensagem"></textarea></label><p class="small muted">O aviso aparecerá na central da conta e será enviado aos celulares com notificações ativadas. Não inclua dados pessoais ou informações confidenciais.</p><p id="message-error" class="form-error" hidden role="alert"></p><button type="submit" class="primary wide" '+(serverBusy?'disabled':'')+'>Enviar mensagem</button></form></div>';
 }
 async function sendAdminMessage(form){
  if(!canAdmin()||!messageTarget||serverBusy||!form.reportValidity())return;
@@ -500,6 +602,7 @@ app.addEventListener('click',e=>{
  case 'removeQuestion':{const list=app.querySelector('#editor-questions');if(list&&list.children.length>1){b.closest('[data-question]').remove();refreshEditor()}break}
  case 'confirmAccess':changeAccountAccess();break;
  case 'cancelAccess':accessConfirm=null;render();break;
+ case 'togglePush':togglePush();break;
  case 'logout':logoutMember();break;
  case 'requestReset':requestMemberPasswordReset();break;
  case 'visibility':visible=!visible;render();app.querySelector('[data-action=visibility]')?.focus();break;
@@ -513,7 +616,6 @@ app.addEventListener('click',e=>{
 app.addEventListener('change',e=>{if(e.target.name==='activityType')refreshEditor()});
 app.addEventListener('submit',e=>{if(e.target.id==='auth-form'){e.preventDefault();submitAuth(e.target)}else if(e.target.id==='survey'){e.preventDefault();if(e.target.reportValidity())finish()}else if(e.target.id==='create-activity'){e.preventDefault();submitActivity(e.target)}else if(e.target.id==='admin-message'){e.preventDefault();sendAdminMessage(e.target)}});
 render();
-retireLegacyPush();
 initAuth();
 setInterval(()=>{if(currentUser)checkMemberAccess();if(currentUser&&!feedPending&&!serverBusy&&['wallet','activities','history','profile','notifications','admin'].includes(page))refreshMemberFeed(false,true)},30000);
 if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentUser)checkMemberAccess()});
