@@ -303,9 +303,9 @@ function stopActivityClock(){if(activityClock){clearInterval(activityClock);acti
 function updateActivityButton(){
  if(page!=='activity'){stopActivityClock();return}
  const b=app.querySelector('#survey button[type=submit], [data-action=complete]');if(!b)return;
- const seconds=Math.max(0,Math.ceil((readyAt-Date.now())/1000));
+ const seconds=Math.max(0,Math.ceil((readyAt-performance.now())/1000));
  b.disabled=serverBusy||!serverReady||startedId!==chosen||seconds>0;
- b.textContent=serverBusy?'Aguarde…':seconds?'Aguarde '+seconds+' s':b.dataset.action==='complete'?'Concluir atividade':'Concluir atividade';
+ b.textContent=serverBusy?'Aguarde…':seconds?'Aguarde '+seconds+' s':'Concluir atividade';
  if(seconds===0&&!serverBusy)stopActivityClock();
 }
 async function beginActivity(id){
@@ -315,13 +315,13 @@ async function beginActivity(id){
   const data=await rpc('one_demo_start_activity',{p_activity_id:id});
   if(generation!==authGeneration)return;
   if(!data||!Number.isFinite(data.wait_seconds)||data.wait_seconds<0)throw new Error('invalid response');
-  startedId=id;readyAt=Date.now()+data.wait_seconds*1000;chosen=id;page='activity';notice='';visible=false;
+  startedId=id;readyAt=performance.now()+Math.max(15,data.wait_seconds)*1000;chosen=id;page='activity';notice='';visible=false;
  }catch(e){if(generation===authGeneration){notice=e.message==='ONE_ALREADY_COMPLETED'?'Esta atividade já foi concluída.':e.message==='ONE_RATE_LIMIT'?'Aguarde um pouco antes de iniciar outra atividade.':'Não foi possível iniciar. Atualize as atividades.';await refreshMemberFeed(false,false)}}
- finally{if(generation===authGeneration){serverBusy=false;render();if(page==='activity'){updateActivityButton();if(Date.now()<readyAt)activityClock=setInterval(updateActivityButton,250)}window.scrollTo(0,0)}}
+ finally{if(generation===authGeneration){serverBusy=false;render();if(page==='activity'){updateActivityButton();if(performance.now()<readyAt)activityClock=setInterval(updateActivityButton,250)}window.scrollTo(0,0)}}
 }
 async function finish(){
  const a=activities.find(x=>x.id===chosen);
- if(!canComplete(a)||startedId!==chosen||Date.now()<readyAt)return;
+ if(!canComplete(a)||startedId!==chosen||performance.now()<readyAt)return;
  const generation=authGeneration;serverBusy=true;updateActivityButton();
  try{
   const row=await rpc('one_demo_finish_activity',{p_activity_id:chosen});
@@ -333,10 +333,10 @@ async function finish(){
  }catch(e){
   if(generation!==authGeneration)return;
   const msg=e.message;
-  if(msg==='ONE_WAIT'||msg==='ONE_RATE_LIMIT'){notice='Aguarde um pouco antes de concluir.';readyAt=Date.now()+8000}
+  if(msg==='ONE_WAIT'||msg==='ONE_RATE_LIMIT'){notice='Aguarde um pouco antes de concluir.';readyAt=performance.now()+(msg==='ONE_WAIT'?15000:8000)}
   else{page='activities';startedId=null;stopActivityClock();notice=msg==='ONE_ALREADY_COMPLETED'?'Esta atividade já foi concluída.':msg==='ONE_LIMIT'?'Limite de créditos atingido.':'Atividade indisponível. Atualize e tente novamente.';await refreshMemberFeed(false,false)}
  }finally{
-  if(generation===authGeneration){serverBusy=false;render();if(page==='activity'){updateActivityButton();if(Date.now()<readyAt&&!activityClock)activityClock=setInterval(updateActivityButton,250)}window.scrollTo(0,0)}
+  if(generation===authGeneration){serverBusy=false;render();if(page==='activity'){updateActivityButton();if(performance.now()<readyAt&&!activityClock)activityClock=setInterval(updateActivityButton,250)}window.scrollTo(0,0)}
  }
 }
 const navs=[['wallet','Carteira','wallet'],['activities','Atividades','clipboard'],['history','Histórico','history'],['profile','Perfil','user']];
