@@ -43,10 +43,10 @@ const APP_URL='https://jkkjkjjkkj94-bit.github.io/one/';
 const authClient=typeof window.supabase?.createClient==='function'?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLIC_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 let currentUser=null,currentAccount=null,activeStorageKey=null,authReady=false,authBusy=false,authMode='login',authNotice='',authError=false,recoveryPending=false,authGeneration=0;
 const baseActivities=[
- {id:'short',name:'Pesquisa curta',cat:'Pesquisas',reward:25,time:'1–3 min',icon:'clipboard',questions:[['Qual formato de interface é mais fácil de ler?',['Lista','Cartões','Ambos']]]},
- {id:'medium',name:'Pesquisa média',cat:'Pesquisas',reward:28,time:'3–5 min',icon:'clipboard',questions:[['Como prefere encontrar atividades?',['Lista única','Categorias','Busca']],['O que torna um aplicativo mais prático?',['Poucos cliques','Botões maiores','Textos claros']]]},
- {id:'long',name:'Pesquisa longa',cat:'Pesquisas',reward:31,time:'5–10 min',icon:'clipboard',questions:[['Qual tema facilita a leitura?',['Escuro','Claro','Automático']],['Como prefere consultar um histórico?',['Por data','Por categoria','Todos os registros']],['Onde prefere acessar configurações?',['Perfil','Menu','Tela inicial']]]},
- {id:'sponsored',name:'Conteúdo patrocinado',cat:'Anúncios',reward:34,time:'Demonstração',icon:'play',questions:[]}
+ {id:'short',name:'Pesquisa curta',cat:'Pesquisas',reward:8,time:'1–3 min',icon:'clipboard',questions:[['Qual formato de interface é mais fácil de ler?',['Lista','Cartões','Ambos']]]},
+ {id:'medium',name:'Pesquisa média',cat:'Pesquisas',reward:16,time:'3–5 min',icon:'clipboard',questions:[['Como prefere encontrar atividades?',['Lista única','Categorias','Busca']],['O que torna um aplicativo mais prático?',['Poucos cliques','Botões maiores','Textos claros']]]},
+ {id:'long',name:'Pesquisa longa',cat:'Pesquisas',reward:24,time:'5–10 min',icon:'clipboard',questions:[['Qual tema facilita a leitura?',['Escuro','Claro','Automático']],['Como prefere consultar um histórico?',['Por data','Por categoria','Todos os registros']],['Onde prefere acessar configurações?',['Perfil','Menu','Tela inicial']]]},
+ {id:'sponsored',name:'Visualização patrocinada (demonstração)',cat:'Anúncios',reward:32,time:'Demonstração',icon:'play',questions:[]}
 ];
 let activities=baseActivities.map(a=>({...a}));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -76,6 +76,7 @@ function normalizeOverride(raw,id){
 function rebuildActivities(custom=[],overrides={}){
  activities=[...baseActivities.map(a=>({...a,...(overrides[a.id]||{})})),...custom];
 }
+function historicalRewardIsValid(a,reward){const legacy={short:25,medium:28,long:31,sponsored:34};return Number.isInteger(reward)&&(reward===a.reward||reward===legacy[a.type||a.id]||(a.id==='sponsored'&&reward===50))}
 function cleanState(){return {logged:false,entries:[],disabled:[],notifications:false,customActivities:[],baseOverrides:{}}}
 function load(){try{
  const s=JSON.parse(localStorage.getItem(activeStorageKey||'one-no-active-member')||'null');
@@ -90,7 +91,7 @@ function load(){try{
  }
  rebuildActivities(custom,overrides);
  const seen=new Set();
- s.entries=s.entries.filter(e=>{if(!e)return false;let a=activities.find(a=>a.id===e.id);if(!a||seen.has(e.id)||(e.reward!==a.reward&&!(a.id==='sponsored'&&e.reward===50))||!Number.isFinite(e.time))return false;seen.add(e.id);const snapshot=trimmed(e.activityName,80);if(snapshot)e.activityName=snapshot;else{delete e.activityName}return true});
+ s.entries=s.entries.filter(e=>{if(!e)return false;let a=activities.find(a=>a.id===e.id);if(!a||seen.has(e.id)||!historicalRewardIsValid(a,e.reward)||!Number.isFinite(e.time))return false;seen.add(e.id);const snapshot=trimmed(e.activityName,80);if(snapshot)e.activityName=snapshot;else{delete e.activityName}return true});
  return {logged:!!s.logged,entries:s.entries,disabled:s.disabled.filter(x=>activities.some(a=>a.id===x)),notifications:!!s.notifications,customActivities:custom,baseOverrides:overrides};
 }catch{rebuildActivities();return cleanState()}}
 function createActivity(draft){
