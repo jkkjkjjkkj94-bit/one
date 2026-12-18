@@ -10,7 +10,7 @@
 @media(max-width:760px){.shell{display:block;min-height:100dvh}.sidebar{display:none}.mobile-head{height:65px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 22px;position:sticky;top:0;z-index:3;background:var(--bg)}.mobile-head .logo{font-size:25px}.page{padding:24px 16px 112px;gap:22px}.bottomnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;bottom:0;left:0;right:0;z-index:5;background:#0b0b0b;border-top:1px solid var(--line);padding:6px 8px max(9px,env(safe-area-inset-bottom))}.bottomnav .navbtn{flex-direction:column;justify-content:center;gap:5px;font-size:10px;padding:8px 2px;min-height:54px;border-radius:8px}.bottomnav .icon{width:21px;height:21px}.bottomnav .navbtn.active{background:#1b1b1b}.card{padding:18px}.balance{padding:22px 18px;gap:20px}.balance-value{font-size:36px;letter-spacing:-1px}.currency{font-size:15px}.listrow{padding:15px 13px;gap:10px}.badgeicon{width:36px;height:36px;border-radius:10px}.badgeicon .icon{width:19px;height:19px}.page-heading h1{font-size:22px}.stat{padding:14px}.stat strong{font-size:20px}.filters{gap:5px}.filter{padding:9px 12px}.login{padding:22px}.mobile-head .iconbtn{height:38px;width:38px}}
 @media(max-width:350px){.balance-value{font-size:29px}.activityreward{font-size:12px}.listrow{padding:12px 10px;gap:8px}.listrow strong{font-size:13px}.badgeicon{width:30px;height:32px}.page{padding-left:12px;padding-right:12px}.currency{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-</style>
+.support-panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden;min-width:0}.support-head{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:14px 16px}.support-head strong{flex:1;min-width:0;overflow-wrap:anywhere}.support-messages{display:flex;flex-direction:column;gap:12px;max-height:min(49dvh,520px);min-height:210px;overflow-y:auto;padding:18px;overscroll-behavior:contain}.support-bubble{max-width:85%;width:fit-content;padding:11px 13px;border-radius:13px;background:#1d1d1d;min-width:0;align-self:flex-start}.support-bubble.mine{align-self:flex-end;background:#efefef;color:#111;border-bottom-right-radius:3px}.support-bubble.theirs{border-bottom-left-radius:3px}.support-bubble p{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0;line-height:1.5}.support-sender,.support-time{display:block;font-size:10px;opacity:.7}.support-time{text-align:right}.support-form{display:grid;gap:10px;border-top:1px solid var(--line);padding:14px 16px}.support-form .field textarea{min-height:65px;resize:vertical}.support-status{padding:0 16px;margin:0;min-height:0}.support-status:not(:empty){padding:8px 16px}.support-empty{display:grid;place-items:center;gap:12px;text-align:center;color:var(--muted);padding:28px 12px}.support-paging{display:flex;justify-content:center;gap:8px;padding:8px}.support-paging:empty{display:none}.support-inbox .listrow{width:100%}.support-wallet{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}@media(max-width:720px){.support-messages{padding:12px;max-height:43dvh}.support-bubble{max-width:91%}.support-form{padding:12px}.support-head{padding:10px 12px}}</style>
 </head>
 <body><div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
@@ -32,6 +32,7 @@ const icons={
  bell:'<path d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
  settings:'<circle cx="12" cy="12" r="3"/><path d="M10 3h4l.6 2.5 2 .9 2.4-1.2 2 3.5-1.8 1.9v2.8l1.8 1.9-2 3.5-2.4-1.2-2 .9-.6 2.5h-4l-.6-2.5-2-.9-2.4 1.2-2-3.5 1.8-1.9v-2.8L3 8.7l2-3.5 2.4 1.2 2-.9z"/>',
+ chat:'<path d="M21 11.5a8.5 8.5 0 01-8.5 8.5 9 9 0 01-4-1L3 21l1.7-5.2A8.5 8.5 0 1121 11.5z"/><path d="M8 11h8M8 15h5"/>',
  logout:'<path d="M10 4H5v16h5M14 7l5 5-5 5M9 12h10"/>'
 };
 const ic=(n)=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+(icons[n]||icons.info)+'</svg>';
@@ -120,7 +121,7 @@ const earned=id=>allEntries().some(e=>e.id===id);
 function available(a){return !earned(a.id)&&!serverDisabled.has(a.id)}
 function canComplete(a){return Boolean(serverReady&&currentUser&&currentAccount&&!serverBusy&&a&&available(a)&&today()+a.reward<=DAILY&&sum()+a.reward<=MAX)}
 function resetServerState(){
- feedSerial++;serverReady=false;serverEntries=[];serverNotices=[];serverBusy=false;feedPending=false;serverDisabled=new Set();adminRows=[];accountCursor=0;accountPages=[];adminLoading=false;messageTarget=null;accessConfirm=null;accessCheckPending=false;chainReceipts=null;chainLoading=false;chainError='';chainAuditResult=null;chainAuditLoading=false;chainAuditError='';chainReturn='profile';networkHealth=null;networkLoading=false;startedId=null;readyAt=0;stopActivityClock();
+ resetSupport();feedSerial++;serverReady=false;serverEntries=[];serverNotices=[];serverBusy=false;feedPending=false;serverDisabled=new Set();adminRows=[];accountCursor=0;accountPages=[];adminLoading=false;messageTarget=null;accessConfirm=null;accessCheckPending=false;chainReceipts=null;chainLoading=false;chainError='';chainAuditResult=null;chainAuditLoading=false;chainAuditError='';chainReturn='profile';networkHealth=null;networkLoading=false;startedId=null;readyAt=0;stopActivityClock();
 }
 function parseServerEntry(r){
  if(!r||typeof r.id!=='string'||!Number.isInteger(r.reward_units)||r.reward_units<1||r.reward_units>1000||!['Pesquisas','Anúncios'].includes(r.category))return null;
@@ -340,9 +341,9 @@ async function finish(){
  }
 }
 const navs=[['wallet','Carteira','wallet'],['activities','Atividades','clipboard'],['history','Histórico','history'],['profile','Perfil','user']];
-const titles={wallet:'Carteira',activities:'Atividades',history:'Histórico',profile:'Perfil',admin:'Administração',create:'Criar atividade',edit:'Editar atividade',activity:'Atividade',security:'Segurança e senha',privacy:'Privacidade',about:'Sobre a ONE',help:'Central de ajuda',personal:'Dados pessoais',notifications:'Notificações',accounts:'Contas',adminMessage:'Nova mensagem'};
+const titles={wallet:'Carteira',activities:'Atividades',history:'Histórico',profile:'Perfil',admin:'Administração',create:'Criar atividade',edit:'Editar atividade',activity:'Atividade',security:'Segurança e senha',privacy:'Privacidade',about:'Sobre a ONE',help:'Central de ajuda',personal:'Dados pessoais',notifications:'Notificações',accounts:'Contas',adminMessage:'Nova mensagem',support:'Atendimento',supportInbox:'Atendimentos',supportThread:'Conversa'};
 function nav(desktop=false){
- const base=navs.map(([id,name,icon])=>'<button class="navbtn '+((page===id||page==='activity'&&id==='activities'||page==='chain'&&chainReturn==='history'&&id==='history'||['admin','create','edit','security','privacy','about','help','personal','accounts','adminMessage','notifications'].includes(page)&&id==='profile'||page==='chain'&&chainReturn!=='history'&&id==='profile')?'active':'')+'" data-go="'+id+'">'+ic(icon)+'<span>'+name+'</span></button>').join('');
+ const base=navs.map(([id,name,icon])=>'<button class="navbtn '+((page===id||page==='activity'&&id==='activities'||page==='chain'&&chainReturn==='history'&&id==='history'||['admin','create','edit','security','privacy','about','help','personal','accounts','adminMessage','notifications','support','supportInbox','supportThread'].includes(page)&&id==='profile'||page==='chain'&&chainReturn!=='history'&&id==='profile')?'active':'')+'" data-go="'+id+'">'+ic(icon)+'<span>'+name+'</span></button>').join('');
  return base+(desktop?'<button class="navbtn notification-button '+(page==='notifications'?'active':'')+'" data-go="notifications">'+ic('bell')+'<span>Notificações</span>'+noticeCount()+'</button>':'');
 }
 function back(label='Voltar',to='profile'){return '<button class="back" data-go="'+to+'">'+ic('back')+label+'</button>'}
@@ -457,14 +458,102 @@ async function requestMemberPasswordReset(){
 }
 function limit(){return '<div class="daily"><div class="row"><span class="muted small">Recebido hoje</span><div class="mono"><span class="credit">'+money(today())+' ONE</span> <span class="muted small">/ '+money(DAILY)+'</span></div></div><div class="progress" role="progressbar" aria-label="Limite diário" aria-valuenow="'+today()+'" aria-valuemax="'+DAILY+'"><span style="width:'+Math.min(100,today()/DAILY*100)+'%"></span></div></div>'}
 function entryRow(e){let a=activities.find(a=>a.id===e.id),time=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'}).format(new Date(e.time));return '<div class="listrow"><span class="badgeicon">'+ic('incoming')+'</span><div class="grow"><strong>'+esc(e.activityName||a?.name||'Atividade anterior')+'</strong><span class="sub">'+time+' · '+(e.synced?'Concluída':'Registro local anterior')+'</span></div><span class="credit">+'+money(e.reward)+' ONE</span></div>'}
-function wallet(){return heading('Carteira')+notif()+'<section class="card balance"><div><div class="label">Saldo de créditos · Sem valor monetário</div><div class="row"><div class="balance-value" id="balance"><span>'+ (visible?money(sum()):'••••••') +'</span><span class="currency">ONE</span></div><button class="iconbtn" data-action="visibility" aria-label="'+(visible?'Ocultar saldo':'Mostrar saldo')+'">'+ic(visible?'eyeoff':'eye')+'</button></div></div></section><section class="stack"><div class="sectionhead"><h2>Histórico recente</h2><button class="linkbtn" data-go="history">Ver histórico '+ '›'+'</button></div><div class="list">'+(allEntries().length?allEntries().slice().reverse().slice(0,3).map(entryRow).join(''):'<div class="empty">'+ic('history')+'<p class="muted">Nenhuma recompensa ainda.</p><button class="secondary" data-go="activities">Ver atividades</button></div>')+'</div></section>'}
+function wallet(){return heading('Carteira')+notif()+'<section class="card balance"><div><div class="label">Saldo de créditos · Sem valor monetário</div><div class="row"><div class="balance-value" id="balance"><span>'+ (visible?money(sum()):'••••••') +'</span><span class="currency">ONE</span></div><button class="iconbtn" data-action="visibility" aria-label="'+(visible?'Ocultar saldo':'Mostrar saldo')+'">'+ic(visible?'eyeoff':'eye')+'</button></div></div></section><div class="list">'+openSupport()+'</div><section class="stack"><div class="sectionhead"><h2>Histórico recente</h2><button class="linkbtn" data-go="history">Ver histórico '+ '›'+'</button></div><div class="list">'+(allEntries().length?allEntries().slice().reverse().slice(0,3).map(entryRow).join(''):'<div class="empty">'+ic('history')+'<p class="muted">Nenhuma recompensa ainda.</p><button class="secondary" data-go="activities">Ver atividades</button></div>')+'</div></section>'}
 function filters(kind,current){return '<div class="filters" aria-label="Categorias">'+['Todas','Pesquisas','Anúncios'].map(f=>'<button class="filter '+(current===f?'active':'')+'" aria-pressed="'+(current===f)+'" data-'+kind+'="'+f+'">'+f+'</button>').join('')+'</div>'}
 function activityList(){let items=activities.filter(a=>available(a)&&(filter==='Todas'||a.cat===filter));return heading('Atividades')+notif()+(!serverReady?'<div class="server-note">Aguarde a conexão com o servidor. <button class="linkbtn" data-action="refreshFeed">Atualizar</button></div>':'')+'<div class="card">'+limit()+'</div>'+filters('filter',filter)+'<div class="list">'+(items.length?items.map(a=>'<button class="listrow" data-open="'+a.id+'" '+(!canComplete(a)?'disabled':'')+'><span class="badgeicon">'+ic(a.icon)+'</span><span class="grow"><strong>'+esc(a.name)+'</strong><span class="sub">'+a.time+'</span></span>'+ic('arrow')+'</button>').join(''):'<div class="empty">'+ic('check')+'<p class="muted">Nenhuma atividade disponível nesta categoria.</p></div>')+'</div>'}
 function activity(){let a=activities.find(x=>x.id===chosen);if(!a)return activityList();return back('Atividades','activities')+heading(a.name)+notif()+(a.description?'<p class="muted desc">'+esc(a.description)+'</p>':'')+(a.questions.length?'<form id="survey" class="stack"><p class="small muted">As respostas não são armazenadas.</p>'+a.questions.map((q,i)=>'<fieldset class="question card"><legend>'+esc(q[0])+'</legend>'+q[1].map((answer,j)=>'<label class="choice"><input type="radio" name="q'+i+'" value="'+j+'" required><span>'+esc(answer)+'</span></label>').join('')+'</fieldset>').join('')+'<button class="primary wide" type="submit">Concluir atividade</button></form>':'<div class="card stack"><div class="demo-content">'+ic('play')+'<h2>Exercício de visualização</h2><p class="small muted">Não há publicidade real, rastreamento ou link externo.</p></div><button class="primary" data-action="complete">Concluir atividade</button></div>')}
 function history(){let es=allEntries().slice().reverse().filter(e=>histFilter==='Todas'||(e.category||activities.find(a=>a.id===e.id)?.cat)===histFilter);let days=[...new Set(es.map(e=>dayKey(e.time)))];return heading('Histórico')+'<div class="list">'+menu('Verificar integridade','shield','chain','Comprovantes dos registros no servidor')+'</div>'+(state.entries.length?'<p class="small muted">Registros anteriores permanecem neste aparelho; novas conclusões são sincronizadas pelo servidor.</p>':'')+filters('histfilter',histFilter)+(days.length?days.map(d=>'<section class="day-group"><div class="group-label">'+(d===dayKey()?'Hoje':d.split('-').reverse().join('/'))+'</div><div class="list">'+es.filter(e=>dayKey(e.time)===d).map(entryRow).join('')+'</div></section>').join(''):'<div class="list"><div class="empty">'+ic('history')+'<p class="muted">Nenhuma recompensa registrada.</p><button class="secondary" data-go="activities">Ver atividades</button></div></div>')}
 function menu(name,icon,target,sub=''){return '<button class="listrow" data-go="'+target+'"><span class="badgeicon">'+ic(icon)+'</span><span class="grow"><strong>'+name+'</strong>'+(sub?'<span class="sub">'+sub+'</span>':'')+'</span>'+ic('arrow')+'</button>'}
-function profile(){return heading('Perfil')+'<div class="card stack"><div class="left"><span class="profile-avatar">'+ic('user')+'</span><div class="grow"><h2>Minha conta</h2><p class="small muted profile-address" style="margin-top:5px">'+esc(currentUser?.email||'')+'</p></div></div><hr class="divider">'+accountInfo()+'</div><div class="list">'+menu('Dados da conta','user','personal')+menu('Segurança e senha','lock','security')+menu('Privacidade','shield','privacy')+menu('Notificações','bell','notifications',unread()?unread()+' não lida(s)':'Mensagens e atividades')+menu('Registro encadeado','shield','chain','Comprovantes SHA-256')+menu('Central de ajuda','info','help')+menu('Sobre a ONE','info','about')+'<a class="listrow business-link" href="./business.html"><span class="badgeicon">'+ic('clipboard')+'</span><span class="grow"><strong>ONE Business</strong><span class="sub">Área empresarial</span></span>'+ic('arrow')+'</a></div><div class="list">'+(canAdmin()?menu('Painel administrativo','settings','admin'):'')+'<button class="listrow" data-action="logout"><span class="badgeicon">'+ic('logout')+'</span><span class="grow"><strong>Sair da conta</strong></span></button></div><p class="quiet" style="text-align:center">ONE · V1.0</p>'}
-function settingsPage(){let bodies={personal:'<div class="field"><span class="muted small">E-mail</span><input value="'+esc(currentUser?.email||'')+'" readonly></div><hr class="divider">'+accountInfo()+'<p class="small muted">O identificador da conta é atribuído pelo servidor e não pode ser alterado.</p>',security:'<p>O acesso é gerenciado pelo Supabase Auth. A ONE não armazena suas senhas no banco de perfis.</p>'+notif()+'<button class="secondary" data-action="requestReset">Receber link para alterar senha</button>',privacy:'<p>O e-mail é utilizado para autenticação. Somente a própria conta e administradores autorizados podem consultar os identificadores necessários. A administração não recebe e-mails ou senhas. Não coletamos CPF ou documentos. Novos registros de créditos internos e notificações são sincronizados; registros antigos permanecem no aparelho.</p><p class="small muted">As respostas das pesquisas não são armazenadas.</p>',about:'<h2>ONE</h2><p>Recompensas digitais internas. Limite máximo de créditos: 100.000 ONE. Limite diário: 10 ONE.</p><p class="muted small">Registro de auditoria no servidor. Sem valor monetário, compras, vendas ou transferências.</p>',help:'<p>Use o e-mail para acessar sua conta. O identificador é atribuído automaticamente. Os créditos são internos e não têm valor monetário.</p><p class="small muted">Toque no ícone de olho para mostrar ou ocultar o saldo.</p>'};return back()+heading(titles[page])+'<div class="card stack">'+bodies[page]+'</div>'}
+function profile(){return heading('Perfil')+'<div class="card stack"><div class="left"><span class="profile-avatar">'+ic('user')+'</span><div class="grow"><h2>Minha conta</h2><p class="small muted profile-address" style="margin-top:5px">'+esc(currentUser?.email||'')+'</p></div></div><hr class="divider">'+accountInfo()+'</div><div class="list">'+menu('Dados da conta','user','personal')+menu('Segurança e senha','lock','security')+menu('Privacidade','shield','privacy')+menu('Notificações','bell','notifications',unread()?unread()+' não lida(s)':'Mensagens e atividades')+menu('Registro encadeado','shield','chain','Comprovantes SHA-256')+openSupport()+menu('Central de ajuda','info','help')+menu('Sobre a ONE','info','about')+'<a class="listrow business-link" href="./business.html"><span class="badgeicon">'+ic('clipboard')+'</span><span class="grow"><strong>ONE Business</strong><span class="sub">Área empresarial</span></span>'+ic('arrow')+'</a></div><div class="list">'+(canAdmin()?menu('Painel administrativo','settings','admin'):'')+'<button class="listrow" data-action="logout"><span class="badgeicon">'+ic('logout')+'</span><span class="grow"><strong>Sair da conta</strong></span></button></div><p class="quiet" style="text-align:center">ONE · V1.0</p>'}
+function settingsPage(){let bodies={personal:'<div class="field"><span class="muted small">E-mail</span><input value="'+esc(currentUser?.email||'')+'" readonly></div><hr class="divider">'+accountInfo()+'<p class="small muted">O identificador da conta é atribuído pelo servidor e não pode ser alterado.</p>',security:'<p>O acesso é gerenciado pelo Supabase Auth. A ONE não armazena suas senhas no banco de perfis.</p>'+notif()+'<button class="secondary" data-action="requestReset">Receber link para alterar senha</button>',privacy:'<p>O e-mail é utilizado para autenticação. Somente a própria conta e administradores autorizados podem consultar os identificadores necessários. A administração não recebe e-mails ou senhas. Não coletamos CPF ou documentos. Mensagens de atendimento são armazenadas e acessíveis apenas à sua conta e à administração autorizada. Novos registros de créditos internos e notificações são sincronizados; registros antigos permanecem no aparelho.</p><p class="small muted">As respostas das pesquisas não são armazenadas.</p>',about:'<h2>ONE</h2><p>Recompensas digitais internas. Limite máximo de créditos: 100.000 ONE. Limite diário: 10 ONE.</p><p class="muted small">Registro de auditoria no servidor. Sem valor monetário, compras, vendas ou transferências.</p>',help:'<p>Use o e-mail para acessar sua conta. O identificador é atribuído automaticamente. Os créditos são internos e não têm valor monetário.</p><p class="small muted">Toque no ícone de olho para mostrar ou ocultar o saldo.</p>'};return back()+heading(titles[page])+'<div class="card stack">'+bodies[page]+'</div>'}
+
+
+let supportTarget=null,supportMessages=[],supportThreads=[],supportOffset=0,supportMore=false,supportLoading=false,supportSending=false,supportError='',supportSerial=0,supportLoaded=false;
+const supportPages=['support','supportInbox','supportThread'];
+function resetSupport(){
+ supportSerial++;supportTarget=null;supportMessages=[];supportThreads=[];supportOffset=0;supportMore=false;supportLoading=false;supportSending=false;supportError='';supportLoaded=false;
+}
+function openSupport(label='Falar com a administração'){
+ return menu(label,'chat',canAdmin()?'supportInbox':'support','Atendimento técnico e dúvidas de uso');
+}
+function supportPage(){
+ const inbox=page==='supportInbox';
+ const adminThread=page==='supportThread';
+ const headingText=inbox?'Atendimentos':adminThread?'Conversa com a conta':'Atendimento';
+ return back(inbox?'Administração':adminThread?'Atendimentos':'Voltar',inbox?'admin':adminThread?'supportInbox':'wallet')+heading(headingText)+
+ (adminThread?'<p class="small muted">'+esc(supportTarget?.label||'')+'</p>':'')+
+ (inbox?'':'<p class="small muted">Canal de suporte e dúvidas de uso. Não compartilhe senhas, documentos, dados bancários ou outros dados pessoais. A ONE não realiza saques.</p>')+
+ '<div class="support-panel">'+(inbox?'':'<div class="support-head"><span class="badgeicon">'+ic('chat')+'</span><strong>'+(adminThread?'Conta '+esc(supportTarget?.label||''):'Administração ONE')+'</strong><button class="iconbtn" data-action="supportRefresh" aria-label="Atualizar">'+ic('arrow')+'</button></div>')+
+ '<div id="support-content" class="'+(inbox?'support-inbox':'support-messages')+'" aria-label="'+(inbox?'Conversas':'Histórico de mensagens')+'">'+supportContent()+'</div>'+
+ '<p id="support-status" class="small muted support-status" role="status">'+esc(supportError||'')+'</p>'+
+ (inbox?'':'<form id="support-form" class="support-form"><label class="field"><span>Mensagem</span><textarea name="body" rows="2" maxlength="1000" required placeholder="Digite sua mensagem"></textarea></label><button type="submit" class="primary wide" '+(supportSending?'disabled':'')+'>Enviar</button><p id="support-send-error" class="form-error" role="alert" hidden></p></form>')+'</div>';
+}
+function supportDate(value){
+ const t=new Date(value);return Number.isNaN(t.getTime())?'':new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(t);
+}
+function supportContent(){
+ if(!supportLoaded)return '<div class="support-empty">'+esc(supportError?'Não foi possível carregar.':'Carregando…')+(supportError?'<button class="secondary" data-action="supportRefresh">Tentar novamente</button>':'')+'</div>';
+ if(page==='supportInbox'){
+ const rows=supportThreads.map((t,i)=>'<button class="listrow" data-support-thread="'+i+'"><span class="badgeicon">'+ic('chat')+'</span><span class="grow"><strong>Conta '+esc(t.label)+'</strong><span class="sub">'+esc(supportDate(t.last_at))+'</span></span>'+(t.unread>0?'<span class="notification-dot">'+Math.min(t.unread,99)+'</span>':'')+ic('arrow')+'</button>').join('');
+ return (rows||'<div class="support-empty">Nenhum atendimento neste momento.</div>')+'<div class="support-paging">'+(supportOffset>0?'<button class="secondary" data-action="supportPrev">Anteriores</button>':'')+(supportThreads.length===100?'<button class="secondary" data-action="supportNext">Próximas</button>':'')+'</div>';
+ }
+ const adminThread=page==='supportThread';
+ return (supportMore?'<div class="support-paging"><button class="secondary" data-action="supportOlder">Mensagens anteriores</button></div>':'')+
+ (supportMessages.length?supportMessages.map(m=>{
+ const own=adminThread?m.from_admin:!m.from_admin;
+ return '<div class="support-bubble '+(own?'mine':'theirs')+'"><span class="support-sender">'+(own?'Você':m.from_admin?'Administração':'Usuário')+'</span><p>'+esc(m.body)+'</p><span class="support-time">'+esc(supportDate(m.created_at))+'</span></div>';
+ }).join(''):'<div class="support-empty">Nenhuma mensagem. Envie sua primeira dúvida.</div>');
+}
+function paintSupport({older=false,previousHeight=0}={}){
+ const content=app.querySelector('#support-content'),status=app.querySelector('#support-status');
+ if(!content)return;
+ const atEnd=content.scrollHeight-content.scrollTop-content.clientHeight<100;
+ const oldTop=content.scrollTop, html=supportContent();
+ if(content.innerHTML!==html){
+ content.innerHTML=html;
+ if(page!=='supportInbox'){if(older)content.scrollTop=oldTop+content.scrollHeight-previousHeight;else if(atEnd||oldTop===0)content.scrollTop=content.scrollHeight;else content.scrollTop=oldTop}
+ }
+ if(status)status.textContent=supportError;
+}
+async function loadSupport({older=false,force=false}={}){
+ if(!currentUser||!supportPages.includes(page)||(supportLoading&&!force))return;
+ const view=page,generation=authGeneration,target=supportTarget?.member_id||null,serial=++supportSerial,offset=supportOffset;
+ if(view==='supportThread'&&!target)return;
+ const content=app.querySelector('#support-content'),previousHeight=content?.scrollHeight||0;
+ const before=older?supportMessages[0]?.id:null;
+ if(older&&!before)return;
+ supportLoading=true;supportError='';
+ try{
+ const data=view==='supportInbox'?await rpc('one_support_threads',{p_offset:offset}):await rpc('one_support_messages',{p_member:view==='supportThread'?target:null,p_before:before});
+ if(serial!==supportSerial||generation!==authGeneration||page!==view)return;
+ if(!Array.isArray(data))throw new Error('invalid response');
+ if(view==='supportInbox'){
+ supportThreads=data.filter(t=>t&&typeof t.member_id==='string').map(t=>({...t,label:[t.agency_code,t.server_code,t.account_code].filter(Boolean).join(' · '),unread:Math.max(0,Number(t.unread)||0)}));
+ }else{
+ const parsed=data.filter(m=>m&&Number.isSafeInteger(m.id)&&typeof m.body==='string'&&typeof m.from_admin==='boolean');
+ if(older||!supportLoaded)supportMore=parsed.length===100;
+ const combined=older||supportLoaded?[...supportMessages,...parsed]:parsed;
+ supportMessages=[...new Map(combined.map(m=>[m.id,m])).values()].sort((a,b)=>a.id-b.id);
+ }
+ supportLoaded=true;
+ }catch{if(serial===supportSerial&&generation===authGeneration)supportError='Não foi possível atualizar o atendimento. Tente novamente.'}
+ finally{if(serial===supportSerial&&generation===authGeneration){supportLoading=false;paintSupport({older,previousHeight})}}
+}
+async function sendSupport(form){
+ if(!currentUser||supportSending||!['support','supportThread'].includes(page)||!form.reportValidity())return;
+ const body=form.elements.namedItem('body').value.trim(),err=form.querySelector('#support-send-error'),button=form.querySelector('button[type=submit]');
+ if(!body){err.hidden=false;err.textContent='Digite sua mensagem.';return}
+ const generation=authGeneration,view=page,target=view==='supportThread'?supportTarget?.member_id:null;
+ if(view==='supportThread'&&!target)return;
+ supportSending=true;button.disabled=true;err.hidden=true;
+ try{
+ await rpc('one_support_send',{p_body:body,p_member:target});
+ if(generation!==authGeneration||page!==view||!form.isConnected)return;
+ form.reset();await loadSupport({force:true});
+ const content=app.querySelector('#support-content');if(content)content.scrollTop=content.scrollHeight;
+ }catch(e){if(generation===authGeneration&&page===view&&form.isConnected){err.hidden=false;err.textContent=e.message==='ONE_RATE_LIMIT'?'Aguarde um minuto antes de enviar outra mensagem.':'Não foi possível enviar. Tente novamente.'}}
+ finally{if(generation===authGeneration&&page===view&&form.isConnected){supportSending=false;button.disabled=false;form.elements.namedItem('body').focus()}}
+}
 
 const chainHashValid=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 async function loadChainReceipts(){
@@ -520,7 +609,7 @@ function chainPage(){
 }
 
 function notificationsPage(){
- const options=serverNotices.length?serverNotices.map(n=>'<article class="notice-row '+(!n.read?'notice-unread':'')+'"><div class="row"><div class="grow"><div class="notice-title">'+esc(n.title)+'</div><span class="notice-meta">'+(n.kind==='activity'?'Nova atividade':'Mensagem da administração')+' · '+esc(formatNoticeDate(n.created_at))+'</span></div>'+(!n.read?'<span class="notification-dot">Nova</span>':'')+'</div><div class="notice-text">'+esc(n.body)+'</div>'+(!n.read?'<button class="secondary" data-read="'+n.id+'">Marcar como lida</button>':'')+'</article>').join(''):'<div class="empty">'+ic('bell')+'<p class="muted">Nenhuma notificação por enquanto.</p></div>';
+ const options=serverNotices.length?serverNotices.map(n=>'<article class="notice-row '+(!n.read?'notice-unread':'')+'"><div class="row"><div class="grow"><div class="notice-title">'+esc(n.title)+'</div><span class="notice-meta">'+(n.kind==='activity'?'Nova atividade':'Mensagem da administração')+' · '+esc(formatNoticeDate(n.created_at))+'</span></div>'+(!n.read?'<span class="notification-dot">Nova</span>':'')+'</div><div class="notice-text">'+esc(n.body)+'</div>'+(n.title==='Resposta do atendimento'?'<button class="primary" data-go="support">Abrir atendimento</button>':'')+(!n.read?'<button class="secondary" data-read="'+n.id+'">Marcar como lida</button>':'')+'</article>').join(''):'<div class="empty">'+ic('bell')+'<p class="muted">Nenhuma notificação por enquanto.</p></div>';
  return heading('Notificações')+notif()+pushControls()+(!serverReady?'<div class="server-note">Conexão indisponível. <button class="linkbtn" data-action="refreshFeed">Atualizar</button></div>':'')+'<div class="notice-toolbar"><span class="small muted">'+unread()+' não lida(s)</span><button class="linkbtn" data-action="refreshFeed">Atualizar</button></div><div class="list">'+options+'</div>';
 }
 function formatNoticeDate(value){const date=new Date(value);return Number.isFinite(date.getTime())?new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(date):''}
@@ -532,7 +621,7 @@ async function markRead(id){
  finally{if(generation===authGeneration){serverBusy=false;render()}}
 }
 function admin(){
- return back()+heading('Administração')+notif()+'<div class="list"><button class="listrow admin-shortcut" data-go="accounts"><span class="badgeicon">'+ic('user')+'</span><span class="grow"><strong>Contas e permissões</strong><span class="sub">Consultar contas e enviar mensagens</span></span>'+ic('arrow')+'</button>'+menu('Auditoria do histórico','shield','chain','Verificar integridade dos registros')+'</div><div class="sectionhead"><h2>Atividades de teste</h2><button class="primary" type="button" data-go="create" '+(!serverReady||serverBusy?'disabled':'')+'>+ Criar atividade</button></div>'+(!serverReady?'<div class="server-note">Não conectado ao catálogo central. <button class="linkbtn" data-action="refreshFeed">Atualizar</button></div>':'')+'<div class="list">'+activities.map(a=>'<div class="listrow"><span class="badgeicon">'+ic(a.icon)+'</span><div class="grow"><strong>'+esc(a.name)+'</strong><span class="sub">'+money(a.reward)+' ONE · '+(a.type?'Personalizada':'Pesquisa padrão')+'</span></div><div class="admin-actions"><button class="editbtn" type="button" data-edit="'+esc(a.id)+'" aria-label="Editar '+esc(a.name)+'" '+(!serverReady||serverBusy?'disabled':'')+'>Editar</button><button class="switch" role="switch" aria-label="'+esc(a.name)+'" aria-checked="'+!serverDisabled.has(a.id)+'" data-toggle="'+esc(a.id)+'" '+(!serverReady||serverBusy?'disabled':'')+'><span></span></button></div></div>').join('')+'</div><p class="small muted">Catálogo compartilhado de atividades de prática. Novos pontos são registrados pelo servidor; registros antigos ficam no aparelho.</p>';
+ return back()+heading('Administração')+notif()+'<div class="list"><button class="listrow admin-shortcut" data-go="accounts"><span class="badgeicon">'+ic('user')+'</span><span class="grow"><strong>Contas e permissões</strong><span class="sub">Consultar contas e enviar mensagens</span></span>'+ic('arrow')+'</button>'+menu('Atendimentos','chat','supportInbox','Conversas e respostas')+menu('Auditoria do histórico','shield','chain','Verificar integridade dos registros')+'</div><div class="sectionhead"><h2>Atividades de teste</h2><button class="primary" type="button" data-go="create" '+(!serverReady||serverBusy?'disabled':'')+'>+ Criar atividade</button></div>'+(!serverReady?'<div class="server-note">Não conectado ao catálogo central. <button class="linkbtn" data-action="refreshFeed">Atualizar</button></div>':'')+'<div class="list">'+activities.map(a=>'<div class="listrow"><span class="badgeicon">'+ic(a.icon)+'</span><div class="grow"><strong>'+esc(a.name)+'</strong><span class="sub">'+money(a.reward)+' ONE · '+(a.type?'Personalizada':'Pesquisa padrão')+'</span></div><div class="admin-actions"><button class="editbtn" type="button" data-edit="'+esc(a.id)+'" aria-label="Editar '+esc(a.name)+'" '+(!serverReady||serverBusy?'disabled':'')+'>Editar</button><button class="switch" role="switch" aria-label="'+esc(a.name)+'" aria-checked="'+!serverDisabled.has(a.id)+'" data-toggle="'+esc(a.id)+'" '+(!serverReady||serverBusy?'disabled':'')+'><span></span></button></div></div>').join('')+'</div><p class="small muted">Catálogo compartilhado de atividades de prática. Novos pontos são registrados pelo servidor; registros antigos ficam no aparelho.</p>';
 }
 function accountCode(a){return [a.agency_code,a.server_code,a.account_code].join(' · ')}
 function accountAccessActions(a,i){
@@ -633,13 +722,16 @@ async function submitActivity(form){
  }catch{if(generation===authGeneration){formError(form,'Não foi possível salvar no servidor. Confira os dados e tente novamente.');submit.disabled=false}}
  finally{if(generation===authGeneration){serverBusy=false;if(page==='admin')render()}}
 }
-function render(){if(!currentUser||!currentAccount){app.innerHTML=login();return}if(['admin','create','edit','accounts','adminMessage'].includes(page)&&!canAdmin())page='profile';const screen=({wallet,activities:activityList,activity,history,profile,admin,create:createPage,edit:createPage,notifications:notificationsPage,chain:chainPage,accounts:accountsPage,adminMessage:adminMessagePage})[page]||settingsPage;app.innerHTML='<div class="shell"><aside class="sidebar"><div class="logo">ONE.</div><nav class="nav" aria-label="Navegação principal">'+nav(true)+'</nav><div class="sidebar-bottom">Créditos internos · Sem valor monetário</div></aside><div><header class="mobile-head"><div class="logo">ONE.</div><div class="head-actions"><button class="iconbtn bell-button" data-go="notifications" aria-label="Notificações">'+ic('bell')+noticeCount()+'</button><button class="iconbtn" data-go="profile" aria-label="Perfil">'+ic('user')+'</button></div></header><main class="page" id="main">'+screen()+'</main></div><nav class="bottomnav" aria-label="Navegação móvel">'+nav()+'</nav></div>';if(page==='create'||page==='edit')refreshEditor();if(page==='activity')updateActivityButton()}
+function render(){if(!currentUser||!currentAccount){app.innerHTML=login();return}if(['admin','create','edit','accounts','adminMessage','supportInbox','supportThread'].includes(page)&&!canAdmin())page='profile';const screen=({wallet,activities:activityList,activity,history,profile,admin,create:createPage,edit:createPage,notifications:notificationsPage,chain:chainPage,accounts:accountsPage,adminMessage:adminMessagePage,support:supportPage,supportInbox:supportPage,supportThread:supportPage})[page]||settingsPage;app.innerHTML='<div class="shell"><aside class="sidebar"><div class="logo">ONE.</div><nav class="nav" aria-label="Navegação principal">'+nav(true)+'</nav><div class="sidebar-bottom">Créditos internos · Sem valor monetário</div></aside><div><header class="mobile-head"><div class="logo">ONE.</div><div class="head-actions"><button class="iconbtn bell-button" data-go="notifications" aria-label="Notificações">'+ic('bell')+noticeCount()+'</button><button class="iconbtn" data-go="profile" aria-label="Perfil">'+ic('user')+'</button></div></header><main class="page" id="main">'+screen()+'</main></div><nav class="bottomnav" aria-label="Navegação móvel">'+nav()+'</nav></div>';if(page==='create'||page==='edit')refreshEditor();if(page==='activity')updateActivityButton()}
 function go(p){
- if(['admin','create','edit','accounts','adminMessage'].includes(p)&&!canAdmin())p='profile';
+ if(['admin','create','edit','accounts','adminMessage','supportInbox','supportThread'].includes(p)&&!canAdmin())p='profile';
+ if(supportPages.includes(page)&&supportSending)return;
+ if(supportPages.includes(page)||supportPages.includes(p)){const target=p==='supportThread'?supportTarget:null;resetSupport();supportTarget=target}
  if(p!=='activity'){stopActivityClock();startedId=null}
  if(p==='chain'&&page!=='chain')chainReturn=['history','admin','profile'].includes(page)?page:'profile';
  page=p;notice='';visible=false;confirmReset=false;accessConfirm=null;render();window.scrollTo(0,0);
- if(p==='accounts'){accountPages=[];loadAdminAccounts(0)}
+ if(supportPages.includes(p)){loadSupport()}
+ else if(p==='accounts'){accountPages=[];loadAdminAccounts(0)}
  else if(p==='chain'){chainAuditResult=null;chainAuditError='';loadChainReceipts();if(canAdmin())loadNetworkHealth()}
  else if(p==='notifications'||p==='activities'||p==='admin'){if(!feedPending&&!serverBusy)refreshMemberFeed(false,true)}
 }
@@ -647,6 +739,7 @@ app.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
  if(d.authMode){if(authBusy)return;authMode=d.authMode;authNotice='';authError=false;if(recoveryPending&&authMode==='login'){recoveryPending=false;saveRecoveryOwner(null);logoutMember();return}render();return}
  if(d.go){if(serverBusy&&['activity','create','edit','adminMessage'].includes(page)&&d.go!=='profile')return;go(d.go);return}
+ if(d.supportThread!==undefined&&canAdmin()&&page==='supportInbox'){const t=supportThreads[Number(d.supportThread)];if(t){supportTarget=t;go('supportThread')}return}
  if(d.filter){filter=d.filter;render();return}
  if(d.histfilter){histFilter=d.histfilter;render();return}
  if(d.open){beginActivity(d.open);return}
@@ -656,6 +749,10 @@ app.addEventListener('click',e=>{
  if(d.access!==undefined){if(!canAdmin()||serverBusy||adminLoading)return;const a=adminRows[Number(d.access)];if(!a||a.is_admin)return;accessConfirm={account:a,blocked:a.status!=='Bloqueada'};render();return}
  if(d.message!==undefined){if(!canAdmin()||!adminRows[Number(d.message)])return;messageTarget=adminRows[Number(d.message)];go('adminMessage');return}
  switch(d.action){
+ case 'supportRefresh':loadSupport({force:true});break;
+ case 'supportOlder':loadSupport({older:true});break;
+ case 'supportPrev':if(supportOffset>=100&&!supportLoading){supportOffset-=100;loadSupport()}break;
+ case 'supportNext':if(!supportLoading){supportOffset+=100;loadSupport()}break;
  case 'addQuestion':{const list=app.querySelector('#editor-questions');if(list&&list.children.length<10){list.insertAdjacentHTML('beforeend',questionEditor(list.children.length+1));refreshEditor();list.lastElementChild.querySelector('[data-qtext]').focus()}break}
  case 'removeQuestion':{const list=app.querySelector('#editor-questions');if(list&&list.children.length>1){b.closest('[data-question]').remove();refreshEditor()}break}
  case 'confirmAccess':changeAccountAccess();break;
@@ -675,9 +772,10 @@ app.addEventListener('click',e=>{
  }
 });
 app.addEventListener('change',e=>{if(e.target.name==='activityType')refreshEditor()});
-app.addEventListener('submit',e=>{if(e.target.id==='auth-form'){e.preventDefault();submitAuth(e.target)}else if(e.target.id==='survey'){e.preventDefault();if(e.target.reportValidity())finish()}else if(e.target.id==='create-activity'){e.preventDefault();submitActivity(e.target)}else if(e.target.id==='admin-message'){e.preventDefault();sendAdminMessage(e.target)}});
+app.addEventListener('submit',e=>{if(e.target.id==='auth-form'){e.preventDefault();submitAuth(e.target)}else if(e.target.id==='survey'){e.preventDefault();if(e.target.reportValidity())finish()}else if(e.target.id==='create-activity'){e.preventDefault();submitActivity(e.target)}else if(e.target.id==='admin-message'){e.preventDefault();sendAdminMessage(e.target)}else if(e.target.id==='support-form'){e.preventDefault();sendSupport(e.target)}});
 render();
 initAuth();
+setInterval(()=>{if(currentUser&&supportPages.includes(page)&&!document.hidden&&!supportSending)loadSupport()},12000);
 setInterval(()=>{if(currentUser)checkMemberAccess();if(currentUser&&!feedPending&&!serverBusy&&['wallet','activities','history','profile','notifications','admin'].includes(page))refreshMemberFeed(false,true)},30000);
 if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentUser)checkMemberAccess()});
 </script></body></html>
