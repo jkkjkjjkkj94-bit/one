@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808"><title>ONE — Protótipo V1.0</title>
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#111111;--surface:#181818;--line:#252525;--muted:#9a9a9a;--white:#f5f5f5;--green:#22c55e;--radius:16px;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);min-height:100vh;min-height:100dvh}button,input{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #eee;outline-offset:3px}button:disabled{opacity:.4;cursor:not-allowed}a{color:inherit}.page-heading h1,.listrow strong,.question legend{overflow-wrap:anywhere}.page-heading h1{min-width:0}.field select,.field textarea,.field input:not([readonly]){width:100%;border:1px solid #303030;border-radius:9px;background:#131313;color:var(--white);padding:12px 14px;font:inherit;min-height:45px}.field textarea{resize:vertical;min-height:90px}.field select:focus-visible,.field textarea:focus-visible{outline:2px solid #eee;outline-offset:3px}.field select{appearance:auto}.editor-question{display:grid;gap:14px;padding:15px;border:1px solid #2d2d2d;border-radius:12px;min-width:0}.editor-question .linkbtn{color:#bcbcbc;padding:5px}.form-error{color:#ff9696;font-size:12px;line-height:1.5}.desc{white-space:pre-wrap;overflow-wrap:anywhere}[hidden]{display:none!important}.sectionhead .primary{min-height:38px;padding:9px 13px;font-size:12px;white-space:nowrap}h1,h2,h3,p{margin:0}h1{font-size:24px;letter-spacing:-.7px;font-weight:650}h2{font-size:16px;font-weight:600}h3{font-size:14px;font-weight:600}p{line-height:1.5}.muted{color:var(--muted)}.small{font-size:12px}.credit{color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}.mono{font-variant-numeric:tabular-nums}.logo{font-size:29px;font-weight:750;letter-spacing:-1.8px;line-height:1;white-space:nowrap}.icon{width:21px;height:21px;flex:none;display:block;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.iconbtn{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:transparent;display:grid;place-items:center;color:var(--muted)}.iconbtn:hover,.iconbtn:active{background:var(--surface);color:#fff}.primary,.secondary,.danger{border:0;border-radius:10px;padding:13px 16px;font-weight:650;min-height:45px;text-align:center}.primary{background:var(--white);color:#090909}.primary:hover{background:#d7d7d7}.secondary{border:1px solid #333;background:transparent;color:var(--white)}.secondary:hover{background:#222}.danger{border:1px solid #603331;background:transparent;color:#ff9696}.wide{width:100%}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px}.stack{display:grid;gap:15px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.left{display:flex;align-items:center;gap:12px;min-width:0}.grow{flex:1;min-width:0}.label{display:block;color:var(--muted);font-size:12px;margin-bottom:9px}.badgeicon{width:42px;height:42px;background:#1d1d1d;border:1px solid #292929;display:grid;place-items:center;border-radius:12px;color:#ccc;flex:none}.quiet{padding:12px 0;color:var(--muted);font-size:12px}.page{max-width:760px;margin:0 auto;width:100%;padding:42px 34px 54px;display:grid;gap:25px;align-content:start}.page-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:34px}.shell{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:226px 1fr}.sidebar{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:30px 17px 22px;border-right:1px solid var(--line);gap:34px}.sidebar .logo{margin-left:13px}.nav{display:grid;gap:5px}.navbtn{display:flex;align-items:center;gap:12px;padding:13px 15px;min-height:50px;border:0;border-radius:10px;color:var(--muted);background:transparent;text-align:left;font-weight:500}.navbtn:hover,.navbtn:active,.navbtn.active{background:#1b1b1b;color:#fff}.sidebar-bottom{margin-top:auto;padding:12px 13px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}.mobile-head,.bottomnav{display:none}.balance{padding:26px;display:grid;gap:25px}.balance-value{font-variant-numeric:tabular-nums;font-weight:650;font-size:clamp(30px,5.8vw,46px);letter-spacing:-1.6px;white-space:nowrap}.currency{font-weight:500;letter-spacing:0;font-size:17px;color:#bbb;margin-left:7px}.balance .row{align-items:center}.divider{border:0;border-top:1px solid var(--line);margin:0}.progress{height:4px;background:#2b2b2b;border-radius:8px;overflow:hidden}.progress span{height:100%;display:block;background:#e3e3e3;border-radius:8px}.daily{display:grid;gap:12px}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px}.linkbtn{appearance:none;background:none;border:0;padding:8px 0;color:#cfcfcf;font-size:12px;font-weight:550}.linkbtn:hover{color:white}.list{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--panel)}.listrow{padding:17px 18px;display:flex;align-items:center;gap:13px;width:100%;text-align:left;min-height:76px;border:0;background:transparent}.listrow+.listrow{border-top:1px solid var(--line)}button.listrow:hover,button.listrow:active{background:#202020}.listrow strong{font-weight:550;font-size:14px;display:block}.listrow .sub{font-size:12px;color:var(--muted);display:block;margin-top:5px}.listrow .arrow{color:#747474;width:17px;height:17px}.activityreward{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}.activityreward small{font-weight:400;display:block;margin-top:5px;color:var(--muted);font-size:11px}.filters{display:flex;gap:6px;max-width:100%;overflow:auto;scrollbar-width:none}.filter{padding:9px 15px;border:1px solid #303030;background:transparent;border-radius:8px;color:#aaa;font-size:12px;white-space:nowrap;font-weight:550}.filter.active{background:#eee;color:#090909;border-color:#eee}.empty{padding:35px 20px;text-align:center;display:grid;justify-items:center;gap:14px}.empty .icon{width:28px;height:28px;color:#777}.toastinline{padding:12px 14px;border:1px solid #303030;border-radius:10px;background:#171717;font-size:13px;line-height:1.45}.back{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:#aaa;padding:5px 0;font-size:13px;justify-self:start}.back .icon{width:17px;height:17px}.choice{display:flex;align-items:center;gap:10px;padding:13px 14px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:14px}.choice:has(input:checked){background:#202020;border-color:#777}.choice input{accent-color:#e7e7e7}.question{border:0;margin:0;padding:0;display:grid;gap:8px}.question legend{font-weight:600;padding:0;margin-bottom:12px}.demo-content{display:grid;place-items:center;min-height:190px;text-align:center;border:1px dashed #383838;border-radius:12px;padding:24px;gap:10px}.demo-content .icon{width:38px;height:38px;color:#bbb}.group-label{font-size:12px;color:var(--muted);margin:3px 0 9px}.day-group{display:grid;gap:0}.profile-avatar{width:54px;height:54px;border-radius:50%;background:#1d1d1d;display:grid;place-items:center}.profile-avatar .icon{width:27px;height:27px}.field{display:grid;gap:7px}.field input{border:1px solid var(--line);border-radius:9px;background:#131313;color:#cfcfcf;padding:13px 14px;min-height:45px;width:100%}.switch{width:42px;height:24px;border:0;border-radius:24px;background:#383838;padding:3px;display:flex;align-items:center}.switch span{height:18px;width:18px;border-radius:50%;background:white;display:block}.switch[aria-checked=true]{background:#bcbcbc;justify-content:flex-end}.switch[aria-checked=true] span{background:#101010}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stat{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:18px;display:grid;gap:10px}.stat strong{font-size:22px;letter-spacing:-.6px;overflow-wrap:anywhere}.login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:25px}.loginbox{width:min(100%,390px);display:grid;gap:25px}.loginbrand{display:grid;gap:10px;margin-bottom:5px}.loginbrand .logo{font-size:40px}.loginbox .field{font-size:12px}.login-note{font-size:12px;color:var(--muted);line-height:1.6}
+@media(min-width:1100px){.shell{grid-template-columns:248px 1fr}.page{padding-top:55px}}
+@media(max-width:760px){.shell{display:block;min-height:100dvh}.sidebar{display:none}.mobile-head{height:65px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 22px;position:sticky;top:0;z-index:3;background:var(--bg)}.mobile-head .logo{font-size:25px}.page{padding:24px 16px 112px;gap:22px}.bottomnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;bottom:0;left:0;right:0;z-index:5;background:#0b0b0b;border-top:1px solid var(--line);padding:6px 8px max(9px,env(safe-area-inset-bottom))}.bottomnav .navbtn{flex-direction:column;justify-content:center;gap:5px;font-size:10px;padding:8px 2px;min-height:54px;border-radius:8px}.bottomnav .icon{width:21px;height:21px}.bottomnav .navbtn.active{background:#1b1b1b}.card{padding:18px}.balance{padding:22px 18px;gap:20px}.balance-value{font-size:36px;letter-spacing:-1px}.currency{font-size:15px}.listrow{padding:15px 13px;gap:10px}.badgeicon{width:36px;height:36px;border-radius:10px}.badgeicon .icon{width:19px;height:19px}.page-heading h1{font-size:22px}.stat{padding:14px}.stat strong{font-size:20px}.filters{gap:5px}.filter{padding:9px 12px}.login{padding:22px}.mobile-head .iconbtn{height:38px;width:38px}}
+@media(max-width:350px){.balance-value{font-size:29px}.activityreward{font-size:12px}.listrow{padding:12px 10px;gap:8px}.listrow strong{font-size:13px}.badgeicon{width:30px;height:32px}.page{padding-left:12px;padding-right:12px}.currency{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body><div id="app"></div>
+<script>
+'use strict';
+const icons={
+ wallet:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 8V6a2 2 0 012-2h12"/><path d="M21 10h-6a2 2 0 000 4h6"/><path d="M16 12h.01"/>',
+ clipboard:'<rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h6"/>',
+ history:'<path d="M3 12a9 9 0 119 9 9 9 0 01-8-5M3 5v7h7M12 7v5l3 2"/>',
+ user:'<circle cx="12" cy="8" r="3.3"/><path d="M5 20v-1a7 7 0 0114 0v1"/>',
+ eye:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>',
+ eyeoff:'<path d="M3 3l18 18M9.5 9.5a3 3 0 004 4M6.2 6.6C3.5 8.5 2 12 2 12s3.5 6 10 6c2 0 3.6-.5 5-1.2M10 6.2c.6-.1 1.3-.2 2-.2 6.5 0 10 6 10 6s-.8 1.5-2.5 3"/>',
+ arrow:'<path d="m9 18 6-6-6-6"/>',back:'<path d="m12 19-7-7 7-7M5 12h14"/>',
+ incoming:'<path d="M18 6 6 18M6 8v10h10"/>',
+ play:'<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',
+ check:'<path d="m5 12 4 4L19 6"/>',
+ lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3M12 14v3"/>',
+ shield:'<path d="m12 3 8 3v6c0 4.5-4 7.5-8 9-4-1.5-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+ bell:'<path d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="M10 3h4l.6 2.5 2 .9 2.4-1.2 2 3.5-1.8 1.9v2.8l1.8 1.9-2 3.5-2.4-1.2-2 .9-.6 2.5h-4l-.6-2.5-2-.9-2.4 1.2-2-3.5 1.8-1.9v-2.8L3 8.7l2-3.5 2.4 1.2 2-.9z"/>',
+ logout:'<path d="M10 4H5v16h5M14 7l5 5-5 5M9 12h10"/>'
+};
+const ic=(n)=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+(icons[n]||icons.info)+'</svg>';
+const MAX=10000000, DAILY=1000, KEY='one-demo-v1';
+const SUPABASE_URL="https://htllbeiwtkhbggtkeukg.supabase.co";
+const SUPABASE_PUBLIC_KEY="sb_publishable_VO6-UqEerBlmr0nRf85bzg_YThAwrUz";
+let backendStatus='Conectando…',remoteDisabled=new Set();
+const baseActivities=[
+ {id:'short',name:'Pesquisa curta',cat:'Pesquisas',reward:25,time:'1–3 min',icon:'clipboard',questions:[['Qual formato de interface é mais fácil de ler?',['Lista','Cartões','Ambos']]]},
+ {id:'medium',name:'Pesquisa média',cat:'Pesquisas',reward:28,time:'3–5 min',icon:'clipboard',questions:[['Como prefere encontrar atividades?',['Lista única','Categorias','Busca']],['O que torna um aplicativo mais prático?',['Poucos cliques','Botões maiores','Textos claros']]]},
+ {id:'long',name:'Pesquisa longa',cat:'Pesquisas',reward:31,time:'5–10 min',icon:'clipboard',questions:[['Qual tema facilita a leitura?',['Escuro','Claro','Automático']],['Como prefere consultar um histórico?',['Por data','Por categoria','Todos os registros']],['Onde prefere acessar configurações?',['Perfil','Menu','Tela inicial']]]},
+ {id:'sponsored',name:'Conteúdo patrocinado',cat:'Anúncios',reward:34,time:'Demonstração',icon:'play',questions:[]}
+];
+let activities=[...baseActivities];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const trimmed=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
+function normalCustom(raw){
+ if(!raw||typeof raw.id!=='string'||!/^custom-[a-z0-9-]{1,60}$/.test(raw.id))return null;
+ const template=baseActivities.find(a=>a.id===raw.type);
+ const name=trimmed(raw.name,80),description=trimmed(raw.description,400);
+ if(!template||!name)return null;
+ let questions=[];
+ if(template.cat==='Pesquisas'){
+  if(!Array.isArray(raw.questions)||!raw.questions.length||raw.questions.length>10)return null;
+  for(const q of raw.questions){
+   if(!Array.isArray(q)||!Array.isArray(q[1]))return null;
+   const text=trimmed(q[0],200),answers=q[1].map(v=>trimmed(v,120)).filter(Boolean);
+   if(!text||answers.length<2||answers.length>6||new Set(answers.map(v=>v.toLocaleLowerCase('pt-BR'))).size!==answers.length)return null;
+   questions.push([text,answers]);
+  }
+ }
+ return {id:raw.id,type:template.id,name,description,cat:template.cat,reward:template.reward,time:template.time,icon:template.icon,questions};
+}
+function cleanState(){return {logged:false,entries:[],disabled:[],notifications:false,customActivities:[]}}
+function load(){try{
+ const s=JSON.parse(localStorage.getItem(KEY)||'null');
+ if(!s||!Array.isArray(s.entries)||!Array.isArray(s.disabled))return cleanState();
+ const custom=[],customIds=new Set();
+ if(Array.isArray(s.customActivities))for(const raw of s.customActivities){
+  const a=normalCustom(raw);if(a&&!customIds.has(a.id)){custom.push(a);customIds.add(a.id)}
+ }
+ activities=[...baseActivities,...custom];
+ const seen=new Set();
+ s.entries=s.entries.filter(e=>{if(!e)return false;let a=activities.find(a=>a.id===e.id);if(!a||seen.has(e.id)||(e.reward!==a.reward&&!(a.id==='sponsored'&&e.reward===50))||!Number.isFinite(e.time))return false;seen.add(e.id);return true});
+ return {logged:!!s.logged,entries:s.entries,disabled:s.disabled.filter(x=>activities.some(a=>a.id===x)),notifications:!!s.notifications,customActivities:custom};
+}catch{activities=[...baseActivities];return cleanState()}}
+function createActivity(draft){
+ let id;do{id='custom-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9)}while(activities.some(a=>a.id===id));
+ const a=normalCustom({...draft,id});
+ if(!a)return null;
+ state.customActivities.push(a);activities.push(a);save();return a;
+}
+let state=load(),page='wallet',visible=false,filter='Todas',histFilter='Todas',chosen=null,notice='',confirmReset=false;
+const app=document.getElementById('app');
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
+const money=n=>(n/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const dayKey=(t=Date.now())=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t));
+const sum=()=>state.entries.reduce((n,e)=>n+e.reward,0);
+const today=()=>state.entries.filter(e=>dayKey(e.time)===dayKey()).reduce((n,e)=>n+e.reward,0);
+const earned=id=>state.entries.some(e=>e.id===id);
+function available(a){return !earned(a.id)&&!state.disabled.includes(a.id)&&!remoteDisabled.has(a.id)}
+function canComplete(a){return a&&available(a)&&today()+a.reward<=DAILY&&sum()+a.reward<=MAX}
+function complete(a){if(!canComplete(a))return false;state.entries.push({id:a.id,reward:a.reward,time:Date.now()});save();return true}
+const navs=[['wallet','Carteira','wallet'],['activities','Atividades','clipboard'],['history','Histórico','history'],['profile','Perfil','user']];
+const titles={wallet:'Carteira',activities:'Atividades',history:'Histórico',profile:'Perfil',admin:'Administração',create:'Criar atividade',activity:'Atividade',security:'Segurança e senha',privacy:'Privacidade',about:'Sobre a ONE',help:'Central de ajuda',personal:'Dados pessoais'};
+function nav(){return navs.map(([id,name,icon])=>'<button class="navbtn '+((page===id||page==='activity'&&id==='activities'||['admin','create','security','privacy','about','help','personal'].includes(page)&&id==='profile')?'active':'')+'" data-go="'+id+'">'+ic(icon)+'<span>'+name+'</span></button>').join('')}
+function back(label='Voltar',to='profile'){return '<button class="back" data-go="'+to+'">'+ic('back')+label+'</button>'}
+function heading(t){return '<div class="page-heading"><h1>'+esc(t)+'</h1></div>'}
+function notif(){return notice?'<div class="toastinline" role="status">'+notice+'</div>':''}
+function login(){return '<main class="login"><section class="loginbox"><div class="loginbrand"><div class="logo">ONE.</div><p class="muted">Acesse sua conta de demonstração.</p></div><div class="stack"><label class="field">CPF de teste<input value="000.000.000-00" readonly></label><label class="field">Senha de teste<input type="password" value="one-demo" readonly></label><button class="primary wide" data-action="login">Entrar na demonstração</button><p class="login-note">Protótipo local. Não informe CPF, senha ou qualquer dado real. Os créditos não possuem valor monetário.</p></div></section></main>'}
+function limit(){return '<div class="daily"><div class="row"><span class="muted small">Recebido hoje</span><div class="mono"><span class="credit">'+money(today())+' ONE</span> <span class="muted small">/ '+money(DAILY)+'</span></div></div><div class="progress" role="progressbar" aria-label="Limite diário" aria-valuenow="'+today()+'" aria-valuemax="'+DAILY+'"><span style="width:'+Math.min(100,today()/DAILY*100)+'%"></span></div></div>'}
+function entryRow(e){let a=activities.find(a=>a.id===e.id),time=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'}).format(new Date(e.time));return '<div class="listrow"><span class="badgeicon">'+ic('incoming')+'</span><div class="grow"><strong>'+esc(a.name)+'</strong><span class="sub">'+time+' · Concluída</span></div><span class="credit">+'+money(e.reward)+' ONE</span></div>'}
+function wallet(){return heading('Carteira')+notif()+'<section class="card balance"><div><div class="label">Saldo disponível</div><div class="row"><div class="balance-value" id="balance"><span>'+ (visible?money(sum()):'••••••') +'</span><span class="currency">ONE</span></div><button class="iconbtn" data-action="visibility" aria-label="'+(visible?'Ocultar saldo':'Mostrar saldo')+'">'+ic(visible?'eyeoff':'eye')+'</button></div></div><hr class="divider">'+limit()+'</section><section class="stack"><div class="sectionhead"><h2>Histórico recente</h2><button class="linkbtn" data-go="history">Ver histórico '+ '›'+'</button></div><div class="list">'+(state.entries.length?state.entries.slice().reverse().slice(0,3).map(entryRow).join(''):'<div class="empty">'+ic('history')+'<p class="muted">Nenhuma recompensa ainda.</p><button class="secondary" data-go="activities">Ver atividades</button></div>')+'</div></section>'}
+function filters(kind,current){return '<div class="filters" aria-label="Categorias">'+['Todas','Pesquisas','Anúncios'].map(f=>'<button class="filter '+(current===f?'active':'')+'" aria-pressed="'+(current===f)+'" data-'+kind+'="'+f+'">'+f+'</button>').join('')+'</div>'}
+function activityList(){let items=activities.filter(a=>available(a)&&(filter==='Todas'||a.cat===filter));return heading('Atividades')+notif()+'<div class="card">'+limit()+'</div>'+filters('filter',filter)+'<div class="list">'+(items.length?items.map(a=>'<button class="listrow" data-open="'+a.id+'" '+(!canComplete(a)?'disabled':'')+'><span class="badgeicon">'+ic(a.icon)+'</span><span class="grow"><strong>'+esc(a.name)+'</strong><span class="sub">'+a.time+'</span></span><span class="activityreward">+'+money(a.reward)+' ONE<small>Recompensa</small></span>'+ic('arrow')+'</button>').join(''):'<div class="empty">'+ic('check')+'<p class="muted">Nenhuma atividade disponível nesta categoria.</p></div>')+'</div>'}
+function activity(){let a=activities.find(x=>x.id===chosen);if(!a)return activityList();return back('Atividades','activities')+heading(a.name)+'<div class="card row"><span class="muted">Recompensa demonstrativa</span><strong class="mono">+'+money(a.reward)+' ONE</strong></div>'+(a.description?'<p class="muted desc">'+esc(a.description)+'</p>':'')+(a.questions.length?'<form id="survey" class="stack"><p class="small muted">Pesquisa de exemplo. As respostas não são armazenadas.</p>'+a.questions.map((q,i)=>'<fieldset class="question card"><legend>'+esc(q[0])+'</legend>'+q[1].map((answer,j)=>'<label class="choice"><input type="radio" name="q'+i+'" value="'+j+'" required><span>'+esc(answer)+'</span></label>').join('')+'</fieldset>').join('')+'<button class="primary wide" type="submit">Concluir atividade</button></form>':'<div class="card stack"><div class="demo-content">'+ic('play')+'<h2>Conteúdo de exemplo</h2><p class="small muted">Espaço ilustrativo. Não há publicidade real, rastreamento ou link externo.</p></div><button class="primary" data-action="complete">Concluir demonstração</button></div>')}
+function history(){let es=state.entries.slice().reverse().filter(e=>histFilter==='Todas'||activities.find(a=>a.id===e.id).cat===histFilter);let days=[...new Set(es.map(e=>dayKey(e.time)))];return heading('Histórico')+filters('histfilter',histFilter)+(days.length?days.map(d=>'<section class="day-group"><div class="group-label">'+(d===dayKey()?'Hoje':d.split('-').reverse().join('/'))+'</div><div class="list">'+es.filter(e=>dayKey(e.time)===d).map(entryRow).join('')+'</div></section>').join(''):'<div class="list"><div class="empty">'+ic('history')+'<p class="muted">Nenhuma recompensa registrada.</p><button class="secondary" data-go="activities">Ver atividades</button></div></div>')}
+function menu(name,icon,target,sub=''){return '<button class="listrow" data-go="'+target+'"><span class="badgeicon">'+ic(icon)+'</span><span class="grow"><strong>'+name+'</strong>'+(sub?'<span class="sub">'+sub+'</span>':'')+'</span>'+ic('arrow')+'</button>'}
+function profile(){return heading('Perfil')+'<div class="card row"><div class="left"><span class="profile-avatar">'+ic('user')+'</span><div><h2>Usuário de teste</h2><p class="small muted" style="margin-top:5px">CPF: ***.***.***-**</p></div></div></div><div class="list">'+menu('Dados pessoais','user','personal')+menu('Segurança e senha','lock','security')+menu('Privacidade','shield','privacy')+'<div class="listrow"><span class="badgeicon">'+ic('bell')+'</span><span class="grow"><strong>Notificações</strong><span class="sub">Preferência local de exemplo</span></span><button class="switch" role="switch" aria-checked="'+state.notifications+'" aria-label="Notificações" data-action="notification"><span></span></button></div>'+menu('Central de ajuda','info','help')+menu('Sobre a ONE','info','about')+'</div><div class="list">'+menu('Painel administrativo de teste','settings','admin')+'<button class="listrow" data-action="logout"><span class="badgeicon">'+ic('logout')+'</span><span class="grow"><strong>Sair da conta</strong></span></button></div><p class="quiet" style="text-align:center">ONE · Protótipo V1.0</p>'}
+function settingsPage(){let bodies={personal:'<div class="field"><span class="muted small">Nome</span><input value="Usuário de teste" readonly></div><div class="field"><span class="muted small">CPF de teste</span><input value="***.***.***-**" readonly></div><p class="small muted">Dados fictícios. Nenhuma informação pessoal é necessária.</p>',security:'<p>O acesso deste protótipo é apenas demonstrativo. Ele não autentica usuários nem armazena senhas reais.</p>',privacy:'<p>Os registros de atividades e as preferências ficam neste navegador. As respostas das pesquisas não são guardadas. Somente o catálogo público de teste é consultado no Supabase; as respostas e o saldo não são enviados.</p><p class="small muted">Para remover os registros locais, abra o painel de teste e utilize a opção de reiniciar demonstração.</p>',about:'<h2>ONE</h2><p>Protótipo V1.0 de recompensas digitais internas. Emissão demonstrativa máxima: 100.000 ONE. Limite diário: 10 ONE.</p><p class="muted small">Sem blockchain, valor monetário, compras, vendas ou transferências.</p>',help:'<p>Escolha uma atividade de demonstração e conclua as perguntas de exemplo. O crédito será adicionado à carteira e ao histórico.</p><p class="small muted">Toque no ícone de olho para mostrar ou ocultar o saldo.</p>'};return back()+heading(titles[page])+'<div class="card stack">'+bodies[page]+'</div>'}
+function admin(){return back()+heading('Administração')+notif()+'<div class="stats">'+[['Conta de teste','1'],['Atividades concluídas',String(state.entries.length)],['ONE emitidas',money(sum())],['ONE disponíveis',money(MAX-sum())]].map(([l,v])=>'<div class="stat"><span class="small muted">'+l+'</span><strong class="mono">'+v+'</strong></div>').join('')+'</div><div class="sectionhead"><h2>Atividades de teste</h2><button class="primary" type="button" data-go="create">+ Criar atividade</button></div><div class="list">'+activities.map(a=>'<div class="listrow"><span class="badgeicon">'+ic(a.icon)+'</span><div class="grow"><strong>'+esc(a.name)+'</strong><span class="sub">'+money(a.reward)+' ONE · '+(a.type?'Personalizada':'Exemplo')+'</span></div><button class="switch" role="switch" aria-label="'+esc(a.name)+'" aria-checked="'+!state.disabled.includes(a.id)+'" data-toggle="'+a.id+'"><span></span></button></div>').join('')+'</div><div class="card stack"><h2>Dados da demonstração</h2><p class="small muted">Catálogo demonstrativo: '+esc(backendStatus)+'. As atividades personalizadas, o saldo e o histórico continuam locais.</p>'+(confirmReset?'<p>Apagar as atividades criadas, os registros locais e voltar ao saldo inicial de 0,00 ONE?</p><div class="row"><button class="secondary" data-action="cancelReset">Cancelar</button><button class="danger" data-action="reset">Confirmar</button></div>':'<button class="secondary" data-action="askReset">Reiniciar demonstração</button>')+'</div>'}
+function questionEditor(n=1){
+ return '<div class="editor-question" data-question><div class="row"><h3 data-question-title>Pergunta '+n+'</h3><button class="linkbtn" type="button" data-action="removeQuestion" aria-label="Remover pergunta">Remover</button></div><label class="field"><span class="muted small">Texto da pergunta</span><input data-qtext maxlength="200" required placeholder="Ex.: Qual formato você prefere?"></label><label class="field"><span class="muted small">Opções de resposta (uma por linha, de 2 a 6)</span><textarea data-qoptions required maxlength="726" rows="3" placeholder="Opção A&#10;Opção B"></textarea></label></div>';
+}
+function createPage(){
+ return back('Administração','admin')+heading('Criar atividade')+'<form id="create-activity" class="card stack"><label class="field"><span class="muted small">Tipo de atividade</span><select name="activityType">'+baseActivities.map(a=>'<option value="'+a.id+'">'+(a.id==='sponsored'?'Visualização patrocinada (teste)':a.name)+'</option>').join('')+'</select></label><div class="row"><span class="muted small">Recompensa por conclusão</span><strong id="reward-preview" class="mono">'+money(baseActivities[0].reward)+' ONE</strong></div><hr class="divider"><label class="field"><span class="muted small">Título da atividade</span><input name="activityTitle" maxlength="80" placeholder="Ex.: Avaliação de interface" required></label><label class="field"><span class="muted small">Descrição (opcional)</span><textarea name="description" maxlength="400" rows="2" placeholder="Breve descrição da atividade de teste"></textarea></label><div id="survey-editor" class="stack"><div class="sectionhead"><h2>Perguntas</h2><button class="linkbtn" type="button" data-action="addQuestion">+ Adicionar pergunta</button></div><div id="editor-questions" class="stack">'+questionEditor()+'</div></div><p id="sponsored-note" class="small muted" hidden>Conteúdo ilustrativo, sem anúncio real ou link externo.</p><p class="small muted">Use apenas perguntas de demonstração, sem dados pessoais. As respostas não são armazenadas.</p><p id="create-error" class="form-error" role="alert" hidden></p><button class="primary wide" type="submit">Publicar atividade</button><button class="secondary wide" type="button" data-go="admin">Cancelar</button></form>';
+}
+function refreshEditor(){
+ const form=app.querySelector('#create-activity');if(!form)return;
+ const selectedType=form.elements.namedItem('activityType').value;
+ const template=baseActivities.find(a=>a.id===selectedType)||baseActivities[0],isSurvey=template.cat==='Pesquisas';
+ form.querySelector('#reward-preview').textContent=money(template.reward)+' ONE';
+ form.querySelector('#survey-editor').hidden=!isSurvey;
+ form.querySelector('#sponsored-note').hidden=isSurvey;
+ const questions=[...form.querySelectorAll('[data-question]')];
+ questions.forEach((q,i)=>{
+  q.querySelector('[data-question-title]').textContent='Pergunta '+(i+1);
+  q.querySelector('[data-action=removeQuestion]').disabled=questions.length<=1;
+  q.querySelectorAll('input,textarea').forEach(el=>{el.disabled=!isSurvey;el.required=isSurvey});
+ });
+ form.querySelector('[data-action=addQuestion]').disabled=questions.length>=10;
+}
+function formError(form,msg){const el=form.querySelector('#create-error');el.hidden=!msg;el.textContent=msg||'';}
+function submitActivity(form){
+ if(!form.reportValidity())return;
+ const type=form.elements.namedItem('activityType').value, name=form.elements.namedItem('activityTitle').value, description=form.elements.namedItem('description').value;
+ let questions=[];
+ if(type!=='sponsored')questions=[...form.querySelectorAll('[data-question]')].map(q=>[q.querySelector('[data-qtext]').value,q.querySelector('[data-qoptions]').value.split(/\r?\n/)]);
+ let a=createActivity({type,name,description,questions});
+ if(!a){formError(form,'Confira o título, as perguntas e as opções. Cada pergunta precisa de 2 a 6 opções diferentes.');return;}
+ page='admin';notice='Atividade publicada: '+esc(a.name)+'.';render();window.scrollTo(0,0);
+}
+function render(){if(!state.logged){app.innerHTML=login();return}const screen=({wallet,activities:activityList,activity,history,profile,admin,create:createPage})[page]||settingsPage;app.innerHTML='<div class="shell"><aside class="sidebar"><div class="logo">ONE.</div><nav class="nav" aria-label="Navegação principal">'+nav()+'</nav><div class="sidebar-bottom">Protótipo · Créditos internos</div></aside><div><header class="mobile-head"><div class="logo">ONE.</div><button class="iconbtn" data-go="profile" aria-label="Perfil">'+ic('user')+'</button></header><main class="page" id="main">'+screen()+'</main></div><nav class="bottomnav" aria-label="Navegação móvel">'+nav()+'</nav></div>';if(page==='create')refreshEditor()}
+function go(p){page=p;notice='';visible=false;confirmReset=false;render();window.scrollTo(0,0)}
+function finish(){let a=activities.find(x=>x.id===chosen);if(complete(a)){page='wallet';visible=false;notice='Recompensa registrada: <span class="credit">+'+money(a.reward)+' ONE</span>.';render();window.scrollTo(0,0)}else{page='activities';notice='Atividade indisponível ou limite atingido.';render()}}
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;let d=b.dataset;if(d.go){go(d.go);return}if(d.filter){filter=d.filter;render();return}if(d.histfilter){histFilter=d.histfilter;render();return}if(d.open){chosen=d.open;go('activity');return}if(d.toggle){if(state.disabled.includes(d.toggle))state.disabled=state.disabled.filter(x=>x!==d.toggle);else state.disabled.push(d.toggle);save();render();return}switch(d.action){case 'addQuestion':{const list=app.querySelector('#editor-questions');if(list&&list.children.length<10){list.insertAdjacentHTML('beforeend',questionEditor(list.children.length+1));refreshEditor();list.lastElementChild.querySelector('[data-qtext]').focus()}break}case 'removeQuestion':{const list=app.querySelector('#editor-questions');if(list&&list.children.length>1){b.closest('[data-question]').remove();refreshEditor()}break}case 'login':state.logged=true;save();go('wallet');break;case 'logout':state.logged=false;save();visible=false;render();break;case 'visibility':visible=!visible;render();app.querySelector('[data-action=visibility]').focus();break;case 'notification':state.notifications=!state.notifications;save();render();break;case 'complete':finish();break;case 'askReset':confirmReset=true;render();break;case 'cancelReset':confirmReset=false;render();break;case 'reset':state=cleanState();activities=[...baseActivities];state.logged=true;save();confirmReset=false;notice='Demonstração reiniciada.';render();break}});
+async function loadRemoteCatalog(){
+ const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),7000);
+ try{
+  const headers={apikey:SUPABASE_PUBLIC_KEY,Accept:'application/json'};
+  const paths=['/rest/v1/one_demo_catalog?select=id,title,category,reward_units,enabled,demo_only','/rest/v1/one_demo_settings?select=id,maximum_units,daily_units,decimals,demo_only&id=eq.one'];
+  const results=await Promise.all(paths.map(path=>fetch(SUPABASE_URL+path,{headers,signal:abort.signal})));
+  if(results.some(r=>!r.ok))throw new Error('catalog unavailable');
+  const [rows,settings]=await Promise.all(results.map(r=>r.json()));
+  if(!Array.isArray(rows)||!Array.isArray(settings)||!settings[0]||settings[0].demo_only!==true||settings[0].maximum_units!==MAX||settings[0].daily_units!==DAILY||settings[0].decimals!==2)throw new Error('invalid demo configuration');
+  if(rows.length!==baseActivities.length)throw new Error('invalid demo catalog');
+  const disabled=new Set(), seen=new Set(), titles=new Map();
+  for(const r of rows){
+   const template=baseActivities.find(a=>a.id===r.id);
+   if(!template||seen.has(r.id)||r.demo_only!==true||r.category!==template.cat||r.reward_units!==template.reward||typeof r.enabled!=='boolean')throw new Error('invalid activity');
+   seen.add(r.id);if(!r.enabled)disabled.add(r.id);
+   const title=trimmed(r.title,80);if(!title)throw new Error('invalid title');titles.set(r.id,title);
+  }
+  remoteDisabled=disabled;
+  baseActivities.forEach(a=>{a.name=titles.get(a.id)});
+  backendStatus='Supabase conectado (somente leitura)';
+ }catch{backendStatus='Modo local; conexão indisponível'}finally{
+  clearTimeout(timer);
+  if(page==='admin'||page==='activities'||page==='wallet'||page==='history')render();
+ }
+}
+app.addEventListener('change',e=>{if(e.target.name==='activityType')refreshEditor()});
+app.addEventListener('submit',e=>{if(e.target.id==='survey'){e.preventDefault();if(e.target.reportValidity())finish()}else if(e.target.id==='create-activity'){e.preventDefault();submitActivity(e.target)}});
+render();
+loadRemoteCatalog();
+</script></body></html>
