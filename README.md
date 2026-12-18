@@ -12,7 +12,7 @@ O banco atribui automaticamente agência 001, servidor 2225 e número sequencial
 - O servidor determina os pontos, sem aceitar valores de recompensa do navegador. Não há coleta de respostas reais nem anúncios externos.
 - Registros históricos da versão anterior são preservados localmente e marcados como registros anteriores. Não são importados como conclusões verificadas; por isso não há deduplicação retroativa entre aparelhos.
 - As permissões administrativas são atribuídas exclusivamente no banco. A área administrativa lista apenas códigos internos, papel e situação de acesso, não e-mails ou outras credenciais; não permite atribuir administradores.
-- Avisos privados do administrador e avisos de novas atividades são consultados no login e durante o uso. É possível marcar avisos como lidos. A lista mostra os 100 avisos mais recentes acessíveis à conta. Não há envio de push ou e-mail de notificação.
+- Avisos privados do administrador e avisos de novas atividades são consultados no login e durante o uso. É possível marcar avisos como lidos. A lista mostra os 100 avisos mais recentes acessíveis à conta. Mensagens privadas da administração também podem gerar um aviso Web Push genérico, sem conteúdo privado na tela bloqueada; avisos de atividades permanecem no aplicativo.
 - Os testes transacionais verificaram a restrição de acessos, a unicidade, a validação temporal e as notificações sem manter dados de teste. As proteções básicas não substituem CAPTCHA, confirmação real de e-mail ou monitoramento de abuso.
 
 ## Implantação
@@ -23,3 +23,8 @@ No Supabase Auth, configure Site URL e Redirect URLs para https://jkkjkjjkkj94-b
 
 ## Banco de dados
 Para referência, schema-demo.sql contém o catálogo/configurações, schema-accounts.sql contém a atribuição de identificadores, e schema-demo-server.sql contém as migrações do catálogo compartilhado, conclusões e avisos. Já aplicadas ao projeto ONE; não reaplique ao mesmo banco.
+
+## Notificações no celular
+Em Perfil → Notificações, escolha Ativar neste aparelho e conceda a permissão. No iPhone/iPad 16.4 ou posterior, adicione o site à Tela de Início, abra o aplicativo instalado e ative as notificações. Em navegadores Android compatíveis, a instalação é opcional. A permissão é voluntária, com até cinco aparelhos por conta; sair da conta desativa a inscrição do aparelho. O aviso não contém texto da mensagem ou identificadores pessoais. A central autenticada é a fonte do conteúdo. O sistema operacional ou o navegador pode limitar a entrega.
+
+`one-sw.js` não armazena páginas ou sessões. `schema-push.sql` registra as migrações já aplicadas (não reaplicar); `supabase/functions/one-push-worker/index.ts` é o código da função Edge, com validação de tickets temporários de uso único. As credenciais VAPID privadas permanecem no Vault. A função usa `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` fornecidos pelo ambiente. O agendamento no banco tenta novamente entregas temporariamente indisponíveis. A entrega em celulares reais depende de autorização e precisa ser testada no aparelho.
