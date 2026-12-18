@@ -1,25 +1,25 @@
 # ONE — créditos internos
-Interface responsiva de atividades demonstrativas e créditos internos sem valor monetário. Não há criptomoeda negociável, anúncios reais, compras, vendas ou transferências.
+Sistema de atividades demonstrativas e pontos internos sem valor monetário. Não há criptomoeda negociável, anúncios reais, compras, vendas, transferências ou pagamentos.
 
-## Acesso e identificação
-O cadastro e o acesso utilizam e-mail e senha por meio do Supabase Auth, com confirmação do e-mail. A senha não é armazenada pelo código da ONE. Não é solicitado CPF.
+## Acesso e identificadores
+O cadastro por e-mail e senha é gerenciado pelo Supabase Auth; a confirmação de e-mail depende da configuração do provedor. O aplicativo não solicita CPF e não armazena a senha. O e-mail é normalizado e o Supabase impede repetição da mesma identidade de acesso por e-mail. Isso não comprova que cadastros com e-mails diferentes são da mesma pessoa.
 
-O banco atribui um identificador de usuário automaticamente:
-- Agência: 001.
-- Servidor do projeto ONE: 2225.
-- Conta: sequência do banco, iniciando em 0001, com no mínimo quatro dígitos.
-- Exemplo: 001 · 2225 · 0001.
+O banco atribui automaticamente agência 001, servidor 2225 e número sequencial com no mínimo quatro dígitos (ex.: 001 · 2225 · 0001). A representação é única por banco, não é conta bancária. O código de servidor deve ser exclusivo entre bancos. Não existe roteamento multibanco nesta versão.
 
-A representação completa é única dentro do banco; o código de servidor precisa ser exclusivo entre os bancos. A sequência pode ter saltos e não reutiliza números de contas apagadas. Apenas o próprio usuário autenticado tem acesso de leitura ao seu identificador pela API. A habilitação de administradores é feita exclusivamente no banco; não existe concessão automática dessa função.
-
-A implantação atual usa um único banco. O roteamento de autenticação entre diferentes bancos ainda não é implementado.
+## Atividades e segurança
+- Novas atividades demonstrativas publicadas por administrador autenticado ficam disponíveis no catálogo compartilhado da ONE.
+- Novas conclusões usam validação no servidor, espera mínima, limite diário, limitação de frequência e unicidade por conta/atividade. Nenhuma resposta da pesquisa é armazenada.
+- O servidor determina os pontos, sem aceitar valores de recompensa do navegador. Não há coleta de respostas reais nem anúncios externos.
+- Registros históricos da versão anterior são preservados localmente e marcados como registros anteriores. Não são importados como conclusões verificadas; por isso não há deduplicação retroativa entre aparelhos.
+- As permissões administrativas são atribuídas exclusivamente no banco. A área administrativa lista apenas códigos internos, papel e situação de acesso, não e-mails ou outras credenciais; não permite atribuir administradores.
+- Avisos privados do administrador e avisos de novas atividades são consultados no login e durante o uso. É possível marcar avisos como lidos. A lista mostra os 100 avisos mais recentes acessíveis à conta. Não há envio de push ou e-mail de notificação.
+- Os testes transacionais verificaram a restrição de acessos, a unicidade, a validação temporal e as notificações sem manter dados de teste. As proteções básicas não substituem CAPTCHA, confirmação real de e-mail ou monitoramento de abuso.
 
 ## Implantação
-Abra index.html em um servidor web. A implantação principal fica em https://jkkjkjjkkj94-bit.github.io/one/.
+GitHub Pages: https://jkkjkjjkkj94-bit.github.io/one/
+ONE Business: https://jkkjkjjkkj94-bit.github.io/one/business.html — área demonstrativa independente, com rascunhos locais e sem cobrança.
 
-No Supabase Auth, configure Site URL e Redirect URLs para https://jkkjkjjkkj94-bit.github.io/one/. Mantenha confirmação por e-mail habilitada e configure um provedor de envio adequado antes de abrir o cadastro ao público. A entrega real de e-mails não foi testada.
+No Supabase Auth, configure Site URL e Redirect URLs para https://jkkjkjjkkj94-bit.github.io/one/. Para uso público, recomenda-se confirmar e-mails, habilitar proteção contra senhas vazadas e configurar envio de e-mails e proteção de cadastro. A entrega real de e-mails não foi testada.
 
-## Supabase e dados locais
-O projeto ONE contém catálogo de teste somente para leitura (schema-demo.sql) e identificadores reais gerados pelo banco (schema-accounts.sql). As duas migrações já foram aplicadas ao projeto ONE: não reaplique ao mesmo banco.
-
-O saldo, histórico e edição de atividades de demonstração permanecem no navegador e são separados por conta de acesso. Não há sincronização nem publicação de atividades personalizadas para outros usuários. Não use o protótipo para armazenar informações confidenciais, valores financeiros, ou registrar respostas reais de pesquisas.
+## Banco de dados
+Para referência, schema-demo.sql contém o catálogo/configurações, schema-accounts.sql contém a atribuição de identificadores, e schema-demo-server.sql contém as migrações do catálogo compartilhado, conclusões e avisos. Já aplicadas ao projeto ONE; não reaplique ao mesmo banco.
