@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#080808"><title>ONE — Protótipo V1.0</title>
+<meta name="theme-color" content="#080808"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./one-icon.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-capable" content="yes"><title>ONE — Protótipo V1.0</title>
 <style>
 :root{color-scheme:dark;--bg:#080808;--panel:#111111;--surface:#181818;--line:#252525;--muted:#9a9a9a;--white:#f5f5f5;--green:#22c55e;--radius:16px;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);min-height:100vh;min-height:100dvh}button,input{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #eee;outline-offset:3px}button:disabled{opacity:.4;cursor:not-allowed}a{color:inherit}.account-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.account-info strong{display:block;font-size:17px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.account-info .label{margin-bottom:6px}.auth-note{padding:12px;border:1px solid #303030;border-radius:9px;font-size:12px;line-height:1.5;overflow-wrap:anywhere}.auth-note.error{color:#ff9696}.profile-address{overflow-wrap:anywhere}.auth-actions{display:grid;gap:8px}.notification-dot{background:var(--green);color:#08140b;border-radius:99px;font-size:10px;font-weight:700;min-width:20px;height:20px;padding:2px 5px;display:inline-grid;place-items:center;flex:none}.notice-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}.notice-row{border-bottom:1px solid var(--line);padding:18px;display:grid;gap:10px}.notice-row:last-child{border-bottom:0}.notice-title{font-weight:630;overflow-wrap:anywhere}.notice-unread{border-left:3px solid var(--green)}.notice-meta{font-size:11px;color:var(--muted)}.admin-account-row{padding:15px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}.admin-account-row:last-child{border-bottom:0}.admin-account-row .grow{min-width:150px}.admin-code{font-variant-numeric:tabular-nums;font-size:15px;letter-spacing:.2px}.mobile-head .head-actions{display:flex;gap:9px;align-items:center}.bell-button{position:relative}.bell-button .notification-dot{position:absolute;top:-7px;right:-6px}.head-actions .iconbtn{flex:none}.notice-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px}.server-note{border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--muted);font-size:12px}.notification-button{display:flex;align-items:center;gap:12px}.admin-shortcut .badgeicon{width:38px;height:38px}.admin-account-row button{display:flex;align-items:center;gap:7px}.admin-account-row button .icon{width:16px;height:16px}.business-link{text-decoration:none}.business-link:focus-visible{outline:2px solid #eee;outline-offset:3px}.loginbox>.business-link{display:block}.editbtn{border:1px solid #333;background:transparent;border-radius:8px;color:#ddd;min-height:40px;padding:8px 10px;font-size:12px;white-space:nowrap;flex:none}.editbtn:hover,.editbtn:active{background:#252525;color:white}.admin-actions{display:flex;align-items:center;gap:8px;flex:none}.switch{flex:none}.page-heading h1,.listrow strong,.question legend{overflow-wrap:anywhere}.page-heading h1{min-width:0}.field select,.field textarea,.field input:not([readonly]){width:100%;border:1px solid #303030;border-radius:9px;background:#131313;color:var(--white);padding:12px 14px;font:inherit;min-height:45px}.field textarea{resize:vertical;min-height:90px}.field select:focus-visible,.field textarea:focus-visible{outline:2px solid #eee;outline-offset:3px}.field select{appearance:auto}.editor-question{display:grid;gap:14px;padding:15px;border:1px solid #2d2d2d;border-radius:12px;min-width:0}.editor-question .linkbtn{color:#bcbcbc;padding:5px}.form-error{color:#ff9696;font-size:12px;line-height:1.5}.desc{white-space:pre-wrap;overflow-wrap:anywhere}[hidden]{display:none!important}.sectionhead .primary{min-height:38px;padding:9px 13px;font-size:12px;white-space:nowrap}h1,h2,h3,p{margin:0}h1{font-size:24px;letter-spacing:-.7px;font-weight:650}h2{font-size:16px;font-weight:600}h3{font-size:14px;font-weight:600}p{line-height:1.5}.muted{color:var(--muted)}.small{font-size:12px}.credit{color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}.mono{font-variant-numeric:tabular-nums}.logo{font-size:29px;font-weight:750;letter-spacing:-1.8px;line-height:1;white-space:nowrap}.icon{width:21px;height:21px;flex:none;display:block;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.iconbtn{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:transparent;display:grid;place-items:center;color:var(--muted)}.iconbtn:hover,.iconbtn:active{background:var(--surface);color:#fff}.primary,.secondary,.danger{border:0;border-radius:10px;padding:13px 16px;font-weight:650;min-height:45px;text-align:center}.primary{background:var(--white);color:#090909}.primary:hover{background:#d7d7d7}.secondary{border:1px solid #333;background:transparent;color:var(--white)}.secondary:hover{background:#222}.danger{border:1px solid #603331;background:transparent;color:#ff9696}.wide{width:100%}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px}.stack{display:grid;gap:15px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.left{display:flex;align-items:center;gap:12px;min-width:0}.grow{flex:1;min-width:0}.label{display:block;color:var(--muted);font-size:12px;margin-bottom:9px}.badgeicon{width:42px;height:42px;background:#1d1d1d;border:1px solid #292929;display:grid;place-items:center;border-radius:12px;color:#ccc;flex:none}.quiet{padding:12px 0;color:var(--muted);font-size:12px}.page{max-width:760px;margin:0 auto;width:100%;padding:42px 34px 54px;display:grid;gap:25px;align-content:start}.page-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:34px}.shell{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:226px 1fr}.sidebar{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:30px 17px 22px;border-right:1px solid var(--line);gap:34px}.sidebar .logo{margin-left:13px}.nav{display:grid;gap:5px}.navbtn{display:flex;align-items:center;gap:12px;padding:13px 15px;min-height:50px;border:0;border-radius:10px;color:var(--muted);background:transparent;text-align:left;font-weight:500}.navbtn:hover,.navbtn:active,.navbtn.active{background:#1b1b1b;color:#fff}.sidebar-bottom{margin-top:auto;padding:12px 13px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}.mobile-head,.bottomnav{display:none}.balance{padding:26px;display:grid;gap:25px}.balance-value{font-variant-numeric:tabular-nums;font-weight:650;font-size:clamp(30px,5.8vw,46px);letter-spacing:-1.6px;white-space:nowrap}.currency{font-weight:500;letter-spacing:0;font-size:17px;color:#bbb;margin-left:7px}.balance .row{align-items:center}.divider{border:0;border-top:1px solid var(--line);margin:0}.progress{height:4px;background:#2b2b2b;border-radius:8px;overflow:hidden}.progress span{height:100%;display:block;background:#e3e3e3;border-radius:8px}.daily{display:grid;gap:12px}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px}.linkbtn{appearance:none;background:none;border:0;padding:8px 0;color:#cfcfcf;font-size:12px;font-weight:550}.linkbtn:hover{color:white}.list{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--panel)}.listrow{padding:17px 18px;display:flex;align-items:center;gap:13px;width:100%;text-align:left;min-height:76px;border:0;background:transparent}.listrow+.listrow{border-top:1px solid var(--line)}button.listrow:hover,button.listrow:active{background:#202020}.listrow strong{font-weight:550;font-size:14px;display:block}.listrow .sub{font-size:12px;color:var(--muted);display:block;margin-top:5px}.listrow .arrow{color:#747474;width:17px;height:17px}.activityreward{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}.activityreward small{font-weight:400;display:block;margin-top:5px;color:var(--muted);font-size:11px}.filters{display:flex;gap:6px;max-width:100%;overflow:auto;scrollbar-width:none}.filter{padding:9px 15px;border:1px solid #303030;background:transparent;border-radius:8px;color:#aaa;font-size:12px;white-space:nowrap;font-weight:550}.filter.active{background:#eee;color:#090909;border-color:#eee}.empty{padding:35px 20px;text-align:center;display:grid;justify-items:center;gap:14px}.empty .icon{width:28px;height:28px;color:#777}.toastinline{padding:12px 14px;border:1px solid #303030;border-radius:10px;background:#171717;font-size:13px;line-height:1.45}.back{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:#aaa;padding:5px 0;font-size:13px;justify-self:start}.back .icon{width:17px;height:17px}.choice{display:flex;align-items:center;gap:10px;padding:13px 14px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:14px}.choice:has(input:checked){background:#202020;border-color:#777}.choice input{accent-color:#e7e7e7}.question{border:0;margin:0;padding:0;display:grid;gap:8px}.question legend{font-weight:600;padding:0;margin-bottom:12px}.demo-content{display:grid;place-items:center;min-height:190px;text-align:center;border:1px dashed #383838;border-radius:12px;padding:24px;gap:10px}.demo-content .icon{width:38px;height:38px;color:#bbb}.group-label{font-size:12px;color:var(--muted);margin:3px 0 9px}.day-group{display:grid;gap:0}.profile-avatar{width:54px;height:54px;border-radius:50%;background:#1d1d1d;display:grid;place-items:center}.profile-avatar .icon{width:27px;height:27px}.field{display:grid;gap:7px}.field input{border:1px solid var(--line);border-radius:9px;background:#131313;color:#cfcfcf;padding:13px 14px;min-height:45px;width:100%}.switch{width:42px;height:24px;border:0;border-radius:24px;background:#383838;padding:3px;display:flex;align-items:center}.switch span{height:18px;width:18px;border-radius:50%;background:white;display:block}.switch[aria-checked=true]{background:#bcbcbc;justify-content:flex-end}.switch[aria-checked=true] span{background:#101010}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stat{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:18px;display:grid;gap:10px}.stat strong{font-size:22px;letter-spacing:-.6px;overflow-wrap:anywhere}.login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:25px}.loginbox{width:min(100%,390px);display:grid;gap:25px}.loginbrand{display:grid;gap:10px;margin-bottom:5px}.loginbrand .logo{font-size:40px}.loginbox .field{font-size:12px}.login-note{font-size:12px;color:var(--muted);line-height:1.6}
@@ -127,6 +127,119 @@ function parseServerActivity(r){
  if(!a)return null;
  return {...a,id:r.id,type:isBase?undefined:a.type,enabled:r.enabled};
 }
+
+/* Private mobile opt-in. The account inbox remains authoritative. */
+const PUSH_OWNER='one-push-owner-v1';
+let pushReg=null,pushKey=null,pushEnabled=false,pushBusy=false,pushState='idle',pushError='';
+let openNoticeOnLogin=typeof location!=='undefined'&&new URLSearchParams(location.search).get('notifications')==='1';
+const pushSupported=()=>typeof navigator!=='undefined'&&typeof window!=='undefined'&&window.isSecureContext!==false&&'serviceWorker'in navigator&&typeof PushManager!=='undefined'&&typeof Notification!=='undefined';
+function getPushOwner(){try{return localStorage.getItem(PUSH_OWNER)}catch{return null}}
+function setPushOwner(value){try{if(value)localStorage.setItem(PUSH_OWNER,value);else localStorage.removeItem(PUSH_OWNER)}catch{}}
+function redrawPush(){if(currentUser&&page==='notifications')render()}
+function clearPushState(){pushReg=null;pushKey=null;pushEnabled=false;pushBusy=false;pushState='idle';pushError=''}
+function normalizePushKey(value){return String(value||'').replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_')}
+function pushKeyBytes(key){const b64=key.replace(/-/g,'+').replace(/_/g,'/');return Uint8Array.from(atob(b64+'='.repeat((4-b64.length%4)%4)),c=>c.charCodeAt(0))}
+async function registerDeviceSubscription(sub){
+ const keys=sub.toJSON().keys||{};
+ const accepted=await rpc('one_push_subscribe',{p_endpoint:sub.endpoint,p_p256dh:normalizePushKey(keys.p256dh),p_auth:normalizePushKey(keys.auth)});
+ if(accepted!==true)throw new Error('subscription');
+}
+async function getPushRegistration(){
+ await navigator.serviceWorker.register('./one-sw.js',{scope:'./'});
+ let timer;
+ try{return await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('worker')),10000)})])}finally{clearTimeout(timer)}
+}
+async function initPushForMember(){
+ const generation=authGeneration,uid=currentUser?.id;
+ if(!uid||!pushSupported())return;
+ clearPushState();pushState='loading';redrawPush();
+ try{
+  const reg=await getPushRegistration();
+  if(generation!==authGeneration)return;
+  pushReg=reg;
+  const existing=await reg.pushManager.getSubscription();
+  if(generation!==authGeneration)return;
+  if(existing&&(getPushOwner()!==uid||Notification.permission!=='granted')){
+   if(getPushOwner()===uid){try{await rpc('one_push_unsubscribe',{p_endpoint:existing.endpoint})}catch{}}
+   await existing.unsubscribe();setPushOwner(null);
+  }
+  const key=await rpc('one_push_public_key');
+  if(generation!==authGeneration)return;
+  if(typeof key!=='string'||!/^[A-Za-z0-9_-]{87}$/.test(key))throw new Error('key');
+  pushKey=key;
+  const sub=await reg.pushManager.getSubscription();
+  if(generation!==authGeneration)return;
+  if(sub&&getPushOwner()===uid&&Notification.permission==='granted'){
+   await registerDeviceSubscription(sub);
+   if(generation!==authGeneration)return;
+   pushEnabled=true;
+  }
+  pushState='ready';
+ }catch{if(generation===authGeneration){pushState='error';pushError='Não foi possível conectar às notificações. Tente novamente.'}}
+ finally{if(generation===authGeneration)redrawPush()}
+}
+async function disconnectDevicePush({remote=true,owner=currentUser?.id}={}){
+ if(!pushSupported()||!owner||getPushOwner()!==owner)return;
+ let disconnected=false;
+ try{
+  const reg=pushReg||await navigator.serviceWorker.getRegistration('./');
+  const sub=await reg?.pushManager.getSubscription();
+  if(getPushOwner()!==owner)return;
+  if(sub){
+   // Unsubscribe at browser first even if the database is offline.
+   const removed=await sub.unsubscribe();
+   if(!removed&&await reg.pushManager.getSubscription())throw new Error('unsubscribe');
+   if(remote&&currentUser?.id===owner){try{await rpc('one_push_unsubscribe',{p_endpoint:sub.endpoint})}catch{}}
+  }
+  if(getPushOwner()===owner)setPushOwner(null);
+  disconnected=true;
+ }finally{if(disconnected&&currentUser?.id===owner){pushEnabled=false;redrawPush()}}
+}
+async function togglePush(){
+ if(!currentUser||!pushSupported()||pushBusy)return;
+ if(pushState==='error'||pushState==='idle'){await initPushForMember();return}
+ if(pushState!=='ready'||!pushReg||!pushKey)return;
+ const uid=currentUser.id,generation=authGeneration,reg=pushReg;
+ pushBusy=true;pushError='';redrawPush();
+ let newSubscription=null;
+ try{
+  if(pushEnabled){
+   await disconnectDevicePush();
+  }else{
+   // Call permission from the user's button interaction, before async work.
+   const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+   if(generation!==authGeneration)return;
+   if(permission!=='granted'){
+    pushError=permission==='denied'?'Permissão bloqueada. Altere nas configurações do navegador.':'Permissão não concedida.';
+    return;
+   }
+   newSubscription=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(pushKey)});
+   if(generation!==authGeneration){await newSubscription.unsubscribe();return}
+   await registerDeviceSubscription(newSubscription);
+   if(generation!==authGeneration){await newSubscription.unsubscribe();return}
+   setPushOwner(uid);pushEnabled=true;
+  }
+ }catch{
+  if(newSubscription){try{await newSubscription.unsubscribe()}catch{}}
+  if(generation===authGeneration){if(newSubscription)setPushOwner(null);pushError='Não foi possível alterar as notificações. Tente novamente.';if(newSubscription)pushEnabled=false}
+ }finally{if(generation===authGeneration){pushBusy=false;redrawPush()}}
+}
+function pushControls(){
+ if(!pushSupported())return '<div class="card stack"><strong>Notificações no celular</strong><p class="small muted">Use um navegador compatível. No iPhone ou iPad (iOS/iPadOS 16.4 ou posterior), adicione a ONE à Tela de Início e abra por lá.</p></div>';
+ const denied=Notification.permission==='denied';
+ const pending=pushState==='loading'||pushBusy;
+ const buttonLabel=pushEnabled?'Desativar neste aparelho':pushState==='error'||pushState==='idle'?'Tentar novamente':pending?'Aguarde…':'Ativar neste aparelho';
+ const status=pushEnabled?'Ativadas neste aparelho':denied?'Permissão bloqueada nas configurações do navegador.':'Receba um aviso mesmo com a ONE fechada.';
+ return '<div class="card stack"><strong>Notificações no celular</strong><p class="small muted">'+status+'</p>'+(pushError?'<p class="small" role="status">'+esc(pushError)+'</p>':'')+'<button class="secondary" data-action="togglePush" '+(pending||(denied&&!pushEnabled)?'disabled':'')+'>'+buttonLabel+'</button></div>';
+}
+if(typeof navigator!=='undefined'&&'serviceWorker'in navigator){
+ navigator.serviceWorker.addEventListener('message',event=>{
+  if(event.data?.type==='ONE_OPEN_NOTIFICATIONS'){
+   if(currentUser)go('notifications');else openNoticeOnLogin=true;
+  }
+ });
+}
+
 async function rpc(name,args={}){
  if(!authClient||!currentUser)throw new Error('ONE_ACCESS_DENIED');
  const {data,error}=await authClient.rpc(name,args);
@@ -219,6 +332,7 @@ function login(){
 }
 function authMessage(message,error=false){authNotice=message;authError=error;render()}
 function clearMember(){
+ const oldOwner=currentUser?.id;if(oldOwner)disconnectDevicePush({remote:false,owner:oldOwner}).catch(()=>{});clearPushState();
  authGeneration++;resetServerState();currentUser=null;currentAccount=null;activeStorageKey=null;state=cleanState();rebuildActivities();page='wallet';visible=false;chosen=null;editingId=null;confirmReset=false;notice='';
 }
 async function activateMember(){
@@ -228,12 +342,12 @@ async function activateMember(){
   if(generation!==authGeneration)return false;
   if(error||!data?.user||!data.user.email_confirmed_at)throw new Error('unconfirmed');
   const user=data.user;
-  if(currentUser&&currentUser.id!==user.id){resetServerState();currentUser=null;currentAccount=null;activeStorageKey=null;state=cleanState();rebuildActivities();render()}
+  if(currentUser&&currentUser.id!==user.id){await disconnectDevicePush({remote:false}).catch(()=>{});if(generation!==authGeneration)return false;clearPushState();resetServerState();currentUser=null;currentAccount=null;activeStorageKey=null;state=cleanState();rebuildActivities();render()}
   const {data:account,error:profileError}=await authClient.from('one_account_identifiers').select('agency_code,server_code,account_code,is_admin').eq('user_id',user.id).single();
   if(generation!==authGeneration)return false;
   if(profileError||!account||!/^[0-9]{3}$/.test(account.agency_code)||!/^[0-9]{3,4}$/.test(account.server_code)||!/^[0-9]{4,}$/.test(account.account_code))throw new Error('profile');
   currentUser={id:user.id,email:user.email||''};currentAccount=account;activeStorageKey=KEY+':'+user.id;
-  resetServerState();rebuildActivities();state=load();state.logged=true;save();page='wallet';visible=false;notice='';authNotice='';authError=false;authMode='login';authReady=true;render();await refreshMemberFeed(true,true);return generation===authGeneration;
+  resetServerState();rebuildActivities();state=load();state.logged=true;save();page='wallet';visible=false;notice='';authNotice='';authError=false;authMode='login';authReady=true;if(openNoticeOnLogin){page='notifications';openNoticeOnLogin=false}render();initPushForMember();await refreshMemberFeed(true,true);return generation===authGeneration;
  }catch{
   if(generation===authGeneration){clearMember();authReady=true;authNotice='Não foi possível validar a conta. Confirme seu e-mail e tente entrar novamente.';authError=true;render()}
   return false;
@@ -284,7 +398,7 @@ async function submitAuth(form){
 async function logoutMember(){
  if(!authClient||authBusy)return;
  authBusy=true;
- try{const {error}=await authClient.auth.signOut({scope:'local'});if(error)throw error;clearMember();authMode='login';authNotice='';authError=false}
+ try{await disconnectDevicePush().catch(()=>{});const {error}=await authClient.auth.signOut({scope:'local'});if(error)throw error;clearMember();authMode='login';authNotice='';authError=false}
  catch{notice='Não foi possível encerrar a sessão. Tente novamente.'}
  finally{authBusy=false;render()}
 }
@@ -307,7 +421,7 @@ function profile(){return heading('Perfil')+'<div class="card stack"><div class=
 function settingsPage(){let bodies={personal:'<div class="field"><span class="muted small">E-mail</span><input value="'+esc(currentUser?.email||'')+'" readonly></div><hr class="divider">'+accountInfo()+'<p class="small muted">O identificador da conta é atribuído pelo servidor e não pode ser alterado.</p>',security:'<p>O acesso é gerenciado pelo Supabase Auth. A ONE não armazena suas senhas no banco de perfis.</p>'+notif()+'<button class="secondary" data-action="requestReset">Receber link para alterar senha</button>',privacy:'<p>O e-mail é utilizado para autenticação. Somente a própria conta e administradores autorizados podem consultar os identificadores necessários. A administração não recebe e-mails ou senhas. Não coletamos CPF ou documentos. Novos registros de créditos demonstrativos e notificações são sincronizados; registros antigos permanecem no aparelho.</p><p class="small muted">As respostas das pesquisas não são armazenadas.</p>',about:'<h2>ONE</h2><p>Recompensas digitais internas. Limite demonstrativo máximo: 100.000 ONE. Limite diário de teste: 10 ONE.</p><p class="muted small">Sem blockchain, valor monetário, compras, vendas ou transferências.</p>',help:'<p>Use o e-mail para acessar sua conta. O identificador é atribuído automaticamente. Os créditos e atividades ainda são demonstrativos.</p><p class="small muted">Toque no ícone de olho para mostrar ou ocultar o saldo.</p>'};return back()+heading(titles[page])+'<div class="card stack">'+bodies[page]+'</div>'}
 function notificationsPage(){
  const options=serverNotices.length?serverNotices.map(n=>'<article class="notice-row '+(!n.read?'notice-unread':'')+'"><div class="row"><div class="grow"><div class="notice-title">'+esc(n.title)+'</div><span class="notice-meta">'+(n.kind==='activity'?'Nova atividade':'Mensagem da administração')+' · '+esc(formatNoticeDate(n.created_at))+'</span></div>'+(!n.read?'<span class="notification-dot">Nova</span>':'')+'</div><div class="notice-text">'+esc(n.body)+'</div>'+(!n.read?'<button class="secondary" data-read="'+n.id+'">Marcar como lida</button>':'')+'</article>').join(''):'<div class="empty">'+ic('bell')+'<p class="muted">Nenhuma notificação por enquanto.</p></div>';
- return heading('Notificações')+notif()+(!serverReady?'<div class="server-note">Conexão indisponível. <button class="linkbtn" data-action="refreshFeed">Atualizar</button></div>':'')+'<div class="notice-toolbar"><span class="small muted">'+unread()+' não lida(s)</span><button class="linkbtn" data-action="refreshFeed">Atualizar</button></div><div class="list">'+options+'</div>';
+ return heading('Notificações')+notif()+pushControls()+(!serverReady?'<div class="server-note">Conexão indisponível. <button class="linkbtn" data-action="refreshFeed">Atualizar</button></div>':'')+'<div class="notice-toolbar"><span class="small muted">'+unread()+' não lida(s)</span><button class="linkbtn" data-action="refreshFeed">Atualizar</button></div><div class="list">'+options+'</div>';
 }
 function formatNoticeDate(value){const date=new Date(value);return Number.isFinite(date.getTime())?new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(date):''}
 async function markRead(id){
@@ -338,7 +452,7 @@ async function loadAdminAccounts(cursor=0){
 }
 function adminMessagePage(){
  if(!messageTarget)return accountsPage();
- return back('Contas','accounts')+heading('Nova mensagem')+notif()+'<div class="card stack"><span class="label">Destinatário</span><strong class="admin-code">'+esc(accountCode(messageTarget))+'</strong><form id="admin-message" class="stack"><label class="field"><span>Título</span><input name="title" maxlength="80" required placeholder="Título do aviso"></label><label class="field"><span>Mensagem</span><textarea name="body" maxlength="500" rows="5" required placeholder="Escreva uma mensagem"></textarea></label><p class="small muted">O aviso será exibido na central de notificações da conta selecionada. Não inclua dados pessoais ou informações confidenciais.</p><p id="message-error" class="form-error" hidden role="alert"></p><button type="submit" class="primary wide" '+(serverBusy?'disabled':'')+'>Enviar mensagem</button></form></div>';
+ return back('Contas','accounts')+heading('Nova mensagem')+notif()+'<div class="card stack"><span class="label">Destinatário</span><strong class="admin-code">'+esc(accountCode(messageTarget))+'</strong><form id="admin-message" class="stack"><label class="field"><span>Título</span><input name="title" maxlength="80" required placeholder="Título do aviso"></label><label class="field"><span>Mensagem</span><textarea name="body" maxlength="500" rows="5" required placeholder="Escreva uma mensagem"></textarea></label><p class="small muted">O aviso aparecerá na central da conta e será enviado aos celulares com notificações ativadas. Não inclua dados pessoais ou informações confidenciais.</p><p id="message-error" class="form-error" hidden role="alert"></p><button type="submit" class="primary wide" '+(serverBusy?'disabled':'')+'>Enviar mensagem</button></form></div>';
 }
 async function sendAdminMessage(form){
  if(!canAdmin()||!messageTarget||serverBusy||!form.reportValidity())return;
@@ -420,6 +534,7 @@ app.addEventListener('click',e=>{
  switch(d.action){
  case 'addQuestion':{const list=app.querySelector('#editor-questions');if(list&&list.children.length<10){list.insertAdjacentHTML('beforeend',questionEditor(list.children.length+1));refreshEditor();list.lastElementChild.querySelector('[data-qtext]').focus()}break}
  case 'removeQuestion':{const list=app.querySelector('#editor-questions');if(list&&list.children.length>1){b.closest('[data-question]').remove();refreshEditor()}break}
+ case 'togglePush':togglePush();break;
  case 'logout':logoutMember();break;
  case 'requestReset':requestMemberPasswordReset();break;
  case 'visibility':visible=!visible;render();app.querySelector('[data-action=visibility]')?.focus();break;
